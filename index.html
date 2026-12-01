@@ -1061,6 +1061,16 @@
     .hdr .nav a.h-news{grid-column:3;grid-row:2}
     .hdr .nav a.h-lang{grid-column:4;grid-row:2}
   }
+
+  /* телефон: кнопки — плотные колонки справа, каждая строка на линии своей строки лого (Дарий, 2026-12-01, скрин с зелёными линиями) */
+  @media (max-width:820px){
+    .hdr,body:has(main[data-tab="home"]) .hdr{grid-template-columns:1fr repeat(3,auto);justify-content:stretch;column-gap:clamp(10px,3.6vw,16px);row-gap:0;align-items:baseline}
+    .hdr .logo{display:contents}
+    .hdr .logo .l1{grid-column:1;grid-row:1;align-self:baseline}
+    .hdr .logo .l2{grid-column:1;grid-row:2;align-self:baseline}
+    .hdr .nav a.pb{justify-self:center;align-self:baseline;line-height:1;padding-block:0;margin-block:0}
+    .hdr .logo .l1,.hdr .logo .l2{line-height:1.12}
+  }
 </style>
 </head>
 <body>
