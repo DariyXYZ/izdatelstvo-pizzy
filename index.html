@@ -383,7 +383,7 @@
   .lb .kb,.lb .ing{font-family:var(--sans);font-size:17px;line-height:1.4;color:var(--ink)}
   .lb .kb{margin:0;display:grid;gap:2px}
   /* ——— чек: одна гарнитура, иерархия кеглем, регистром и положением строки ——— */
-  .lb .tx.rc{max-width:min(100%,440px);width:100%;min-width:0;margin:0 auto;
+  .lb .tx.rc{max-width:min(100%,390px);width:100%;min-width:0;margin:0 auto;
              font-family:var(--sans);font-size:17px;line-height:1.4;color:var(--ink)}
   /* служебные строки чека — мелкие, капсом */
   .rc-meta,.rc-cols,.rc-title,.rc-bye{font-size:12px !important;text-transform:uppercase;letter-spacing:var(--caps-ls);font-weight:500}
@@ -1096,8 +1096,9 @@
   .lb .tx.rc .rc-kb .kb{display:grid;grid-template-columns:1fr 1fr;column-gap:1em;row-gap:0;margin:0}
   .lb .tx.rc .rc-kb .kb .kv{grid-column:1/-1;margin-top:.5em}
   .lb .tx.rc .rc-kb .kb .kv:first-child{margin-top:0}
-  .lb .tx.rc .rc-bar{height:56px !important;width:auto !important;margin:24px 22px 10px !important}
+  .lb .tx.rc .rc-bar{height:56px !important;width:auto !important;margin:24px 0 10px !important}
   .lb .tx.rc .rc-msg{font-size:12px !important;line-height:1.4;text-align:center;margin:0 !important}
+  .lb .tx.rc .rc-msg .rc-q{white-space:nowrap}
   .lb .tx.rc .rc-msg .rc-src{display:block;margin:0;font-size:12px !important;opacity:1}
   .lb.no-pr .tx.rc .rc-tot,.lb.no-kb .tx.rc .rc-kb,.lb.no-ing .tx.rc .rc-ing{display:none}
   .lb.no-pr .tx.rc .rc-kb{margin-top:20px}
@@ -1572,14 +1573,21 @@
     if (lbi < 0) return;
     const c = shown[lbi], en = document.documentElement.lang === 'en';
     const msgEl = lb.querySelector('.rc-msg'), msg = (en && c.dataset.msgEn) || c.dataset.msg || '', src = (en && c.dataset.srcEn) || c.dataset.src || '';
-    /* цитата — в две строки: перенос на пробеле ближе к середине (Дарий, 2026-12-03) */
-    const q = msg ? '«' + msg.replace(/\.$/, '') + '»' : '', qw = q.split(' ');
-    let qb = 0, qd = 1e9;
-    for (let k = 1, n = 0; k < qw.length; k++){ n += qw[k - 1].length + 1; const dd = Math.abs(n - q.length / 2); if (dd < qd){ qd = dd; qb = k; } }
+    /* цитата + автор — всегда ровно 2 строки (Дарий, 2026-12-03): если цитата влезает в строку — «цитата» / автор, иначе всё вместе делим пополам по пробелу */
+    const q = msg ? '«' + msg.replace(/\.$/, '') + '»' : '', full = src ? q + ' — ' + src : q;
+    const cv = paintLb.cv || (paintLb.cv = document.createElement('canvas').getContext('2d'));
+    cv.font = '12px "Oswald L", "Arial Narrow", sans-serif';
+    const wOf = s => (cv.measureText(s.toUpperCase()).width + s.length * .24) * 1.03, maxW = (lb.querySelector('.tx.rc').clientWidth || Math.min(390, innerWidth - 32)) - 4;
     msgEl.textContent = '';
-    if (q){ const two = qb && q.length > 24, a = document.createElement('span'); a.className = 'rc-q'; a.textContent = two ? qw.slice(0, qb).join(' ') : q; msgEl.append(a);
-      if (two){ msgEl.append(document.createElement('br')); const b = document.createElement('span'); b.className = 'rc-q'; b.textContent = qw.slice(qb).join(' '); msgEl.append(b); } }
-    if (msg && src){ const sp = document.createElement('span'); sp.className = 'rc-src'; sp.textContent = src; msgEl.append(sp); }
+    if (q){
+      let l1 = full, l2 = '';
+      if (src && wOf(q) <= maxW){ l1 = q; l2 = src; }
+      else if (full.length > 24){ const w = full.split(' '); let b = 0, d = 1e9;
+        for (let k = 1; k < w.length; k++){ const dd = Math.abs(wOf(w.slice(0, k).join(' ')) - wOf(w.slice(k).join(' '))); if (dd < d){ d = dd; b = k; } }
+        if (b){ l1 = w.slice(0, b).join(' '); l2 = w.slice(b).join(' '); } }
+      const a = document.createElement('span'); a.className = 'rc-q'; a.textContent = l1; msgEl.append(a);
+      if (l2){ msgEl.append(document.createElement('br')); const b2 = document.createElement('span'); b2.className = 'rc-q'; b2.textContent = l2; msgEl.append(b2); }
+    }
     const row = (ch, n) => Array(n).fill(ch).join(' ');
     lb.querySelectorAll('.rc-dash').forEach(el => el.textContent = row('-', 60));   /* под «Состав» — редкий пунктир, вокруг «Итого» — звёздочки (Дарий, 2026-12-03) */
     lb.querySelectorAll('.rc-stars').forEach(el => el.textContent = row('*', 22));
