@@ -1070,6 +1070,8 @@
     .hdr .logo .l2{grid-column:1;grid-row:2;align-self:baseline}
     .hdr .nav a.pb{justify-self:center;align-self:baseline;line-height:1;padding-block:0;margin-block:0}
     .hdr .logo .l1,.hdr .logo .l2{line-height:1.12}
+    /* кнопки подняты к верху букв лого, а не к базовой линии (Дарий, 2026-12-03, скрин с зелёными линиями): лого растёт с шириной до 437px, отсюда vw */
+    .hdr .nav a.pb{position:relative;top:max(-2.75px, calc(6.46px - 2.106vw))}
   }
   .lb.no-kb .rc-tot .kb.tot{display:block}
   /* ——— чек как у альбомных чеков (The Smiths), Дарий 2026-12-03 ———
