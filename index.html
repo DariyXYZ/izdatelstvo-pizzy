@@ -1072,6 +1072,33 @@
     .hdr .logo .l1,.hdr .logo .l2{line-height:1.12}
   }
   .lb.no-kb .rc-tot .kb.tot{display:block}
+  /* ——— чек как у альбомных чеков (The Smiths), Дарий 2026-12-03 ———
+     название — узкий Times 36; остальное — Oswald 16 капсом, чёрным; цитата 12, в две строки.
+     Над и под каждым разделителем — по 20 px */
+  .lb .tx.rc{font-size:16px !important;line-height:1.4 !important;text-transform:uppercase;letter-spacing:.02em}
+  .lb .tx.rc .ttl{font-family:var(--serif) !important;font-size:36px !important;line-height:.95 !important;text-transform:uppercase !important;letter-spacing:0 !important;text-align:center;text-wrap:balance;margin:0 0 26px !important}
+  .lb .tx.rc .kb,.lb .tx.rc .ing,.lb .tx.rc .rc-hd{font-size:16px !important;line-height:1.4;letter-spacing:.02em}
+  .lb .tx.rc .rc-hd{display:flex;justify-content:space-between;margin:0 !important}
+  .lb .tx.rc .rc-hd .l-lst,.lb.lst .tx.rc .rc-hd .l-ing,.lb.lst .tx.rc .rc-qty{display:none}
+  .lb.lst .tx.rc .rc-hd .l-lst{display:inline}
+  .lb .tx.rc .ing{display:block;margin:0}
+  .lb .tx.rc .ing li{display:flex;justify-content:space-between;gap:1em}
+  .lb .tx.rc .ing li::before{content:none}
+  .lb .tx.rc .ing .rc-qty{text-transform:none;flex:0 0 auto}
+  .lb .tx.rc .rc-dash,.lb .tx.rc .rc-stars{display:block;overflow:hidden;text-align:justify;text-align-last:justify;letter-spacing:0;line-height:1 !important}
+  .lb .tx.rc .rc-dash{font-size:16px !important;height:1em !important;margin:6px 0 10px !important}
+  .lb .tx.rc .rc-stars{font-size:20px !important;height:.6em !important;line-height:.8 !important;margin:14px 0 10px !important}
+  .lb .tx.rc .kb.tot{display:block}
+  .lb .tx.rc .kb.tot .r{display:flex;justify-content:space-between;gap:1em}
+  .lb .tx.rc .kb.tot .r b{font-weight:400 !important}
+  .lb .tx.rc .rc-kb .kb{display:grid;grid-template-columns:1fr 1fr;column-gap:1em;row-gap:0;margin:0}
+  .lb .tx.rc .rc-kb .kb .kv{grid-column:1/-1;margin-top:.5em}
+  .lb .tx.rc .rc-kb .kb .kv:first-child{margin-top:0}
+  .lb .tx.rc .rc-bar{height:56px !important;width:auto !important;margin:24px 22px 10px !important}
+  .lb .tx.rc .rc-msg{font-size:12px !important;line-height:1.4;text-align:center;margin:0 !important}
+  .lb .tx.rc .rc-msg .rc-src{display:block;margin:0;font-size:12px !important;opacity:1}
+  .lb.no-pr .tx.rc .rc-tot,.lb.no-kb .tx.rc .rc-kb,.lb.no-ing .tx.rc .rc-ing{display:none}
+  .lb.no-pr .tx.rc .rc-kb{margin-top:20px}
 </style>
 </head>
 <body>
@@ -1320,26 +1347,16 @@
       </div>
     </div>
     <div class="tx rc">
-      <p class="rc-stars" aria-hidden="true"></p>
       <h2 class="ttl"></h2>
-      <p class="rc-no"><span class="rno"></span><span class="rdt" hidden></span></p>
-      <p class="rc-stars" aria-hidden="true"></p>
-      <div class="rc-kb">
-        <p class="rc-cols"><span data-i18n="kb-label">На порцию</span><span data-i18n="kb-approx">ориентировочно</span></p>
-        <p class="rc-dash" aria-hidden="true"></p>
-        <div class="kb"></div>
-        <p class="rc-dash" aria-hidden="true"></p>
-      </div>
       <div class="rc-ing">
-        <p class="rc-title"><span class="l-ing" data-i18n="ing-label">Состав</span><span class="l-lst" data-i18n="lst-label">В карте</span></p>
-        <ol class="ing"></ol>
+        <p class="rc-hd"><span><span class="l-ing" data-i18n="ing-label">Состав</span><span class="l-lst" data-i18n="lst-label">В карте</span>:</span><span class="rc-qty" data-i18n="rc-qty">шт</span></p>
         <p class="rc-dash" aria-hidden="true"></p>
+        <ol class="ing"></ol>
       </div>
-      <div class="rc-tot"><div class="kb tot"></div><p class="rc-dash" aria-hidden="true"></p></div>
-      <p class="rc-msg"></p>
-      <p class="rc-dash" aria-hidden="true"></p>
+      <div class="rc-tot"><p class="rc-stars" aria-hidden="true"></p><div class="kb tot"></div><p class="rc-stars" aria-hidden="true"></p></div>
+      <div class="rc-kb"><div class="kb"></div></div>
       <div class="rc-bar" aria-hidden="true"></div>
-      <p class="rc-bye" data-i18n="rc-wait">Ждём вас!</p>
+      <p class="rc-msg"></p>
     </div>
   </div>
 </div>
@@ -1539,40 +1556,44 @@
     return out;
   }
   /* КБЖУ строками, как в чеке: подпись слева, число справа */
+  /* КБЖУ сеткой 2×2: «Ккал: 1034 · Белки: 39 г / Жиры · Углеводы» (Дарий, 2026-12-03) */
   function kbRows(d, en, lab){
     const labels = en ? ['Kcal','Protein','Fat','Carbs'] : ['Ккал','Белки','Жиры','Углеводы'];
-    const subs = (lab || '').split('|');   // у цезаря две порции: с курицей | с креветками (карта кухни)
+    const subs = (lab || '').split('|');   // две порции: подпись над своей четвёркой
     return d.split('|').map((g, j) => {
       const v = g.split(',');
-      return (subs[j] ? `<span class="r kv">${subs[j]}</span>` : '') +
-        labels.map((l, i) => `<span class="r"><span>${l}</span><i class="ld" aria-hidden="true">${'. '.repeat(60)}</i><b>${v[i]}${i ? (en ? ' g' : ' г') : ''}</b></span>`).join('');
+      return (subs[j] ? `<span class="kv">${subs[j]}:</span>` : '') +
+        labels.map((l, i) => `<span>${l}: ${v[i]}${i ? (en ? ' g' : ' г') : ''}</span>`).join('');
     }).join('');
   }
   function paintLb(){
     if (lbi < 0) return;
     const c = shown[lbi], en = document.documentElement.lang === 'en';
-    lb.querySelector('.rno').textContent = (en ? 'Issue No. ' : 'Выпуск № ') + String(lbi + 1).padStart(2, '0');
-    const d = new Date(), z = n => String(n).padStart(2, '0');
-    lb.querySelector('.rdt').textContent = `${z(d.getDate())}.${z(d.getMonth() + 1)} · ${z(d.getHours())}:${z(d.getMinutes())}`;
     const msgEl = lb.querySelector('.rc-msg'), msg = (en && c.dataset.msgEn) || c.dataset.msg || '', src = (en && c.dataset.srcEn) || c.dataset.src || '';
-    msgEl.textContent = msg ? '«' + msg.replace(/\.$/, '') + '»' : '';
+    /* цитата — в две строки: перенос на пробеле ближе к середине (Дарий, 2026-12-03) */
+    const q = msg ? '«' + msg.replace(/\.$/, '') + '»' : '', qw = q.split(' ');
+    let qb = 0, qd = 1e9;
+    for (let k = 1, n = 0; k < qw.length; k++){ n += qw[k - 1].length + 1; const dd = Math.abs(n - q.length / 2); if (dd < qd){ qd = dd; qb = k; } }
+    msgEl.textContent = '';
+    if (q){ const two = qb && q.length > 24, a = document.createElement('span'); a.className = 'rc-q'; a.textContent = two ? qw.slice(0, qb).join(' ') : q; msgEl.append(a);
+      if (two){ msgEl.append(document.createElement('br')); const b = document.createElement('span'); b.className = 'rc-q'; b.textContent = qw.slice(qb).join(' '); msgEl.append(b); } }
     if (msg && src){ const sp = document.createElement('span'); sp.className = 'rc-src'; sp.textContent = src; msgEl.append(sp); }
     const row = (ch, n) => Array(n).fill(ch).join(' ');
-    lb.querySelectorAll('.rc-dash').forEach(el => el.textContent = row('-', 60));   /* блоки отбиты пунктиром «- - -» (Дарий, 2026-10-21) */
-    lb.querySelectorAll('.rc-stars').forEach(el => el.textContent = row('*', 30));
+    lb.querySelectorAll('.rc-dash').forEach(el => el.textContent = row('-', 60));   /* под «Состав» — редкий пунктир, вокруг «Итого» — звёздочки (Дарий, 2026-12-03) */
+    lb.querySelectorAll('.rc-stars').forEach(el => el.textContent = row('*', 22));
     lb.querySelector('.rc-bar').innerHTML = barcode(c.dataset.nm);
     lb.querySelector('.ttl').textContent = (en && EN_TEXT[norm(c.dataset.nm)]) || c.dataset.nm;
     /* КБЖУ и состав — только от кухни: где их нет, блоки прячутся целиком */
     lb.classList.toggle('no-kb', !c.dataset.kbju);
     lb.classList.toggle('no-ing', !c.dataset.ing);
-    lb.querySelector('.kb').innerHTML = c.dataset.kbju ? kbRows(c.dataset.kbju, en, en ? c.dataset.kbvEn : c.dataset.kbv) : '';
+    lb.querySelector('.rc-kb .kb').innerHTML = c.dataset.kbju ? kbRows(c.dataset.kbju, en, en ? c.dataset.kbvEn : c.dataset.kbv) : '';
     /* цена — в чеке строкой «итого» (Дарий, 2026-11-28: «в чеке ----- итого»); две порции — две строки, подписи из data-kbv */
     lb.classList.toggle('no-pr', !c.dataset.pr);
     const prs = (c.dataset.pr || '').split('|'), pv = ((en ? c.dataset.kbvEn : c.dataset.kbv) || '').split('|');
     lb.querySelector('.kb.tot').innerHTML = c.dataset.pr ? prs.map((p, j) =>
-      `<span class="r"><span>${en ? 'Total' : 'Итого'}${prs.length > 1 && pv[j] ? ' ' + pv[j] : ''}${prs.length < 2 && c.dataset.vol ? ', ' + (en ? c.dataset.volEn : c.dataset.vol) : ''}</span><i class="ld" aria-hidden="true">${'. '.repeat(60)}</i><b>${p} ₽</b></span>`).join('') : '';
+      `<span class="r"><span>${en ? 'Total' : 'Итого'}${prs.length > 1 && pv[j] ? ' ' + pv[j] : ''}${prs.length < 2 && c.dataset.vol ? ', ' + (en ? c.dataset.volEn : c.dataset.vol) : ''}:</span><b>${p} ₽</b></span>`).join('') : '';
     const ing = c.dataset.ing ? ((en && c.dataset.ingEn) || c.dataset.ing).split(', ') : [];
-    lb.querySelector('.ing').innerHTML = ing.map(t => `<li><span>${t}</span></li>`).join('');
+    lb.querySelector('.ing').innerHTML = ing.map(t => `<li><span>${t}</span>${c.dataset.lst ? '' : '<span class="rc-qty">x1</span>'}</li>`).join('');
     lb.querySelector('.num').textContent = String(lbi + 1).padStart(2, '0') + ' / ' + shown.length;
     lb.style.setProperty('--ar', getComputedStyle(c).getPropertyValue('--ar') || '4/5');
     const img = c.querySelector('img');
@@ -2004,7 +2025,7 @@
     abHours:'Out daily<br>from 12:00<br>to 22:00.<br><br>Book a table<br>by phone<br><a class="u" href="tel:+79670796093">+7 967 079-60-93</a>.<br>See you!',
     menu1:'<span class="m1"><span>We publish pizza</span><img class="ii ii-oil" src="img/doodles/maslo.svg" width="117" height="68" alt=""></span><span class="mr"><img class="ii ii-plate" src="img/doodles/tarelka.svg" width="139" height="33" alt=""><span>in Taganka</span></span><span class="m3"><span>a fresh edition every day</span></span>',
     'sheet-cap':'This is how the menu lies on our tables.',
-    'kb-label':'Per serving','kb-approx':'approximate','rc-wait':'See you!',
+    'kb-label':'Per serving','kb-approx':'approximate','rc-wait':'See you!','rc-qty':'qty',
     lbtop:'Feed',pdftop:'Menu','ing-label':'Ingredients','lst-label':'On the list',
         meta:'* Instagram belongs to Meta, designated an extremist organisation in Russia',meta2:'* Instagram belongs to Meta, designated an extremist organisation in Russia',
     owner:'Solntsestoyanie LLC · INN 9718289650 · OGRN 1257700537302 · 109147, Moscow, Mayakovskogo lane 2, premises 1/1',
