@@ -465,8 +465,8 @@
   /* сам блок листа клики не ловит: где картинка обрезана сгибом, тап проходит на доску (и перекидывает лист) */
   .dr{pointer-events:none}
   .dr img{pointer-events:auto}
-  /* бумага спешалс на 10% прозрачная, текст остаётся чёрным: сверху отдельный слой «только краска» (Дарий, 2026-12-04) */
-  .dr img:not(.drink){opacity:.9}
+  /* бумага спешалс на 7% прозрачная, текст остаётся чёрным: сверху отдельный слой «только краска» (Дарий, 2026-12-04) */
+  .dr img:not(.drink){opacity:.93}
   .dr img.drink{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none}
   /* увеличенная зона захвата: хвост листа можно взять и чуть ниже/сбоку края, изнанку — в 18px вокруг (Дарий, 2026-10-25) */
   .drh{position:absolute;left:-24px;right:-24px;bottom:-40px;height:24%;pointer-events:auto;cursor:grab}
@@ -1971,10 +1971,24 @@
   function hintDr(){
     if (sheet.hidden || drUp || fDrag || fP) return;   /* без проверки reduced-motion: в Windows с выключенной анимацией подсказки не было (Дарий, 2026-12-04) */
     const w = dr.offsetWidth, h = dr.offsetHeight, P = [w, h];
-    /* сильнее (Дарий, 2026-12-02: «чтобы сильнее оттягивалась и было видно»): угол уходит почти до середины листа, держится, ложится, и ещё раз поменьше */
-    const go = (t, d) => setTimeout(() => { if (!fDrag && !drUp && fP === P && !sheet.hidden) { fT = t; kick(); } }, d);
-    fP = P; fQ = P; fT = [w * .42, h * .66]; kick();
-    go(P, 1300); go([w * .62, h * .8], 2100); go(P, 2800);
+    /* плавно (Дарий, 2026-12-04: «fade in fade out»): свой твин с ease-in-out по ключам вместо догоняющего сглаживания.
+       Угол уходит почти до середины листа, держится, ложится, и ещё раз поменьше. Схватили лист — подсказка сразу отдаёт управление */
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const A = [w * .42, h * .66], B = [w * .62, h * .8];
+    const keys = [[P, 0], [A, 1100], [A, 1500], [P, 2500], [P, 2750], [B, 3550], [B, 3750], [P, 4550]];
+    let t0 = 0;
+    fP = P; fQ = P; fT = null;
+    const step = now => {
+      if (sheet.hidden || drUp || fDrag || fP !== P) return;
+      if (!t0) t0 = now;
+      const e = now - t0;
+      let i = 0; while (i < keys.length - 2 && e > keys[i + 1][1]) i++;
+      const [Q0, a] = keys[i], [Q1, b] = keys[i + 1], u = ease(Math.min(1, Math.max(0, (e - a) / (b - a))));
+      if (e >= keys[keys.length - 1][1]) { fold(null); return; }
+      fold(P, [Q0[0] + (Q1[0] - Q0[0]) * u, Q0[1] + (Q1[1] - Q0[1]) * u]);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   window.addEventListener('resize', () => { if (sheet.hidden) return; if (drUp) setUp(); else fold(null); });
   menubtn.addEventListener('click', () => setMenu(sheet.hidden));
