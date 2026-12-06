@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Меню · админка · Издательство пиццы</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+  @font-face{font-family:'Osw';src:url(../fonts/Oswald-cyr.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:200 700}
+  @font-face{font-family:'Osw';src:url(../fonts/Oswald-lat.woff2) format('woff2');font-weight:200 700}
+  @font-face{font-family:'TC';src:url(../fonts/TimesNewRomanVO-Cond.woff2) format('woff2')}
+  :root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#e6e6e6;--soft:#f3f3f1;--soft2:#ebebe8;--sel:#111;--warn:#c2410c;--ok:#15803d;--r:10px}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:300 15px/1.35 'Osw',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:var(--soft);border-radius:999px;padding:8px 14px;font-weight:400;white-space:nowrap}
+  button:hover{background:var(--soft2)}
+  button:disabled{opacity:.4;cursor:default}
+  button.cta{background:var(--ink);color:#fff;font-weight:500;padding:9px 20px}
+  button.cta:hover{background:#333}
+  button.ghost{background:none;padding:6px 8px;color:var(--mute)}
+  button.ghost:hover{color:var(--ink);background:none}
+  button.danger:hover{background:#fde8e1;color:var(--warn)}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font-weight:300;outline:none;min-width:0}
+  input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+  ::placeholder{color:#c8c8c8;opacity:1}
+  textarea{resize:vertical;min-height:62px;line-height:1.35}
+  label{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 5px;font-weight:400}
+  .h{font-family:'TC',Times,serif;text-transform:uppercase;font-weight:400;letter-spacing:-.01em;line-height:1}
+  [hidden]{display:none!important}
+
+  /* вход */
+  #login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+  #login form{width:min(360px,100%);display:grid;gap:14px;text-align:center}
+  #login .h{font-size:44px}
+  #login .err{color:var(--warn);min-height:1.3em;font-size:14px}
+
+  /* каркас */
+  #app{height:100%;display:grid;grid-template-rows:auto 1fr}
+  header{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff;position:relative;z-index:3}
+  header .h{font-size:26px;margin-right:auto;white-space:nowrap}
+  header .h small{font-family:'Osw';font-size:13px;text-transform:none;color:var(--mute);letter-spacing:0;margin-left:8px}
+  #status{font-size:13px;color:var(--mute);margin-right:6px;text-align:right}
+  #status.dirty{color:var(--warn)}
+  #status.ok{color:var(--ok)}
+  main{display:grid;grid-template-columns:minmax(340px,430px) 1fr;min-height:0}
+
+  /* список */
+  #list{border-right:1px solid var(--line);overflow:auto;padding:14px 14px 80px;background:#fafaf8}
+  .tools{display:flex;gap:8px;position:sticky;top:-14px;background:#fafaf8;padding:14px 0 10px;margin-top:-14px;z-index:2}
+  .tools input{background:#fff}
+  .grp{margin:14px 0 4px}
+  .grp-h{display:flex;align-items:baseline;gap:8px;padding:0 4px}
+  .grp-h b{font-weight:500;font-size:15px}
+  .grp-h span{font-size:13px;color:var(--mute)}
+  .grp p{margin:2px 4px 8px;font-size:12.5px;color:var(--mute);line-height:1.3}
+  .rows{min-height:44px;border-radius:var(--r);padding:2px 0}
+  .rows:empty{border:1px dashed var(--line);background:#fff}
+  .rows:empty::before{content:'перетащите сюда';display:block;text-align:center;color:#bbb;font-size:13px;padding:12px}
+  .row{display:grid;grid-template-columns:18px 38px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:var(--r);cursor:pointer;background:#fff;margin:3px 0;user-select:none}
+  .row:hover{background:var(--soft)}
+  .row.on{background:var(--ink);color:#fff}
+  .row.on .sub{color:#aaa}
+  .row .hd{color:#c4c4c4;cursor:grab;font-size:14px;line-height:1;text-align:center;touch-action:none}
+  .row.on .hd{color:#777}
+  .row img{width:38px;height:50px;object-fit:cover;border-radius:19px 19px 3px 3px;display:block;background:var(--soft)}
+  .row .nm{font-weight:400;line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .row .sub{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .no{font-size:12px;color:var(--mute);min-width:18px;text-align:right}
+  .row.on .no{color:#aaa}
+  .row .warn{color:var(--warn)}
+  .row.on .warn{color:#fdba74}
+  .row.arch:not(.on){opacity:.55}
+  .sortable-ghost{opacity:.3}
+  .sortable-chosen{box-shadow:0 6px 20px rgba(0,0,0,.12)}
+
+  /* редактор */
+  #ed{overflow:auto;padding:22px 28px 120px}
+  #empty{color:var(--mute);margin-top:30vh;text-align:center}
+  .top{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:start;margin-bottom:22px}
+  .prev{position:relative;width:150px;border-radius:75px 75px 0 0;overflow:hidden;background:#0b0b0b}
+  .prev img{display:block;width:100%;height:100%;object-fit:cover}
+  .prev .tg{position:absolute;left:0;right:0;top:9px;text-align:center;color:#fff;font-family:'TC',Times,serif;font-size:17px}
+  .prev .tg i{font-family:'Times New Roman',Times,serif}
+  .prev .tg.w i{font-style:normal;font-family:'TC',Times,serif}
+  .top .h{font-size:34px;margin:2px 0 12px}
+  .seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:999px;padding:3px}
+  .seg button{background:none;padding:6px 12px;font-size:14px}
+  .seg button.on{background:var(--ink);color:#fff}
+  .seg button:hover:not(.on){background:var(--soft2)}
+  .acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .sec{border-top:1px solid var(--line);padding:18px 0 6px}
+  .sec>h3{margin:0 0 12px;font-weight:500;font-size:16px;display:flex;gap:10px;align-items:baseline}
+  .sec>h3 small{font-weight:300;font-size:13px;color:var(--mute)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .g2>div,.f{margin-bottom:12px}
+  .hint{font-size:12.5px;color:var(--mute);margin:-6px 0 10px}
+  .tbl{width:auto;border-collapse:separate;border-spacing:0 6px}
+  #pos{width:100%}
+  #var td:has(input:not(.num):not(.num2)){width:200px}
+  .tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:400;text-align:left;padding:0 4px}
+  .tbl td{padding:0 3px;vertical-align:middle}
+  .tbl input{padding:7px 8px}
+  .tbl td.x{width:30px}
+  .tbl .num{width:72px}
+  .tbl .num2{width:58px}
+  .add{margin-top:4px}
+  .photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-bottom:12px}
+  .chk{display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;color:var(--ink);letter-spacing:0;font-weight:300}
+  .chk input{width:auto}
+
+  /* окна */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .modal>div{background:#fff;border-radius:16px;padding:22px;width:min(520px,100%);max-height:85vh;overflow:auto}
+  .modal .h{font-size:30px;margin:0 0 12px}
+  .modal ul{list-style:none;margin:0 0 14px;padding:0}
+  .modal li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .modal .bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;max-width:90vw}
+  .back{display:none}
+
+  @media (max-width:820px){
+    header{flex-wrap:wrap;padding:10px 14px}
+    header .h{font-size:22px;width:100%}
+    header .h small{display:none}
+    #status{margin-right:auto;text-align:left}
+    main{grid-template-columns:1fr}
+    #list{border-right:0}
+    #ed{position:fixed;inset:0;top:var(--hh,0px);background:#fff;z-index:10;padding:14px 16px 120px;transform:translateX(100%);transition:transform .25s}
+    body.editing #ed{transform:none}
+    .back{display:inline-block;margin-bottom:12px}
+    .top{grid-template-columns:110px 1fr;gap:14px}
+    .prev{width:110px}
+    .top .h{font-size:26px}
+    .g2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form>
+    <div class="h">Издательство пиццы</div>
+    <div style="color:var(--mute)">редактор меню на сайте</div>
+    <input type="password" id="pw" placeholder="пароль" autocomplete="current-password" required>
+    <button class="cta" type="submit">Войти</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="h">Меню <small>Издательство пиццы · админка</small></div>
+    <div id="status"></div>
+    <button id="bHist" type="button">История</button>
+    <button id="bSite" type="button">Сайт ↗</button>
+    <button id="bReset" type="button" hidden>Отменить правки</button>
+    <button id="bPub" class="cta" type="button" disabled>Опубликовать</button>
+  </header>
+  <main>
+    <section id="list">
+      <div class="tools">
+        <input id="q" type="search" placeholder="Найти позицию">
+        <button id="bAdd" type="button">+ Позиция</button>
+      </div>
+      <div id="groups"></div>
+    </section>
+    <section id="ed"><div id="empty">Выберите позицию слева<br>или добавьте новую</div><div id="form"></div></section>
+  </main>
+</div>
+
+<div id="toast" hidden></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script src="sortable.min.js"></script>
+<script src="render.js"></script>
+<script>
+const API = 'https://functions.yandexcloud.net/d4eupd1s38m6bnm43roi';
+const PREFIX = 'development/';
+const SITE = '../';
+const R = window.MenuRender;
+
+const GROUPS = {
+  promo:   {t: 'Закреплено', d: 'Первая карточка ленты. Тэг ( ! ).'},
+  spec:    {t: 'Спешл', d: 'Сразу после закреплённой, строго в этом порядке. Тэг ( ! ).'},
+  top:     {t: 'Наверху', d: 'Лучшие снимки — всегда в верхней части ленты. Внутри группы сайт сам расставляет их так, чтобы рядом не стояли похожие.'},
+  normal:  {t: 'Основная лента', d: 'Порядок подбирает сайт: следит, чтобы рядом не стояли похожие блюда и снимки.'},
+  bottom:  {t: 'Внизу', d: 'Самый низ ленты, строго в этом порядке. Сюда — списки напитков.'},
+  archive: {t: 'Архив', d: 'Нет в меню. Показываются в самом конце с тэгом ( архив ).'}
+};
+const STATUS_SHORT = {promo: 'Закреплено', spec: 'Спешл', top: 'Наверху', normal: 'Обычная', bottom: 'Внизу', archive: 'Архив'};
+const KINDS = {pizza: 'Пицца', bake: 'Фокачча', starter: 'Закуска', salad: 'Салат', dessert: 'Десерт', drink: 'Напиток'};
+const PINS = [['3/4', 'Высокая 3:4'], ['4/5', 'Средняя 4:5'], ['1/1', 'Квадрат 1:1']];
+
+let PW = sessionStorage.getItem('pw') || '';
+let items = [], published = '', savedStamp = '', sel = null, pending = {}, sortables = [];
+const $ = s => document.querySelector(s);
+const esc = R.esc;
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+/* ---------- сеть ---------- */
+async function api(action, extra = {}) {
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({password: PW, prefix: PREFIX, action, ...extra})});
+  const j = await r.json().catch(() => ({error: 'ответ не JSON (' + r.status + ')'}));
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+async function loadPublished() {
+  const r = await fetch(SITE + 'data/menu.json?' + Date.now(), {cache: 'no-store'});
+  const m = await r.json();
+  return m;
+}
+
+/* ---------- вход ---------- */
+$('#login form').addEventListener('submit', async e => {
+  e.preventDefault(); PW = $('#pw').value.trim(); $('#lerr').textContent = '';
+  try { await api('ping'); sessionStorage.setItem('pw', PW); start(); }
+  catch (err) { $('#lerr').textContent = err.message === 'Failed to fetch' ? 'Нет связи с сервером' : err.message; }
+});
+(async () => { if (PW) { try { await api('ping'); start(); } catch (e) { sessionStorage.removeItem('pw'); PW = ''; } } })();
+
+async function start() {
+  $('#login').hidden = true; $('#app').hidden = false;
+  const m = await loadPublished();
+  published = JSON.stringify(m.items); savedStamp = m.saved || '';
+  items = m.items.map(x => ({...x, _id: uid()}));
+  const draft = JSON.parse(localStorage.getItem('menuDraft') || 'null');
+  if (draft && draft.base === published && JSON.stringify(strip(draft.items)) !== published) {
+    if (confirm('Есть неопубликованные правки с прошлого раза (' + draft.at + '). Продолжить с ними?')) items = draft.items.map(x => ({...x, _id: x._id || uid()}));
+    else localStorage.removeItem('menuDraft');
+  } else if (draft && draft.base !== published) localStorage.removeItem('menuDraft');
+  renderList(); setStatus();
+}
+
+/* ---------- состояние ---------- */
+const strip = arr => arr.map(({_id, ...x}) => x);
+const ordered = () => R.sortItems(items);
+function isDirty() { return JSON.stringify(strip(ordered())) !== published || Object.keys(pending).length > 0; }
+function setStatus(msg, cls) {
+  const s = $('#status'), d = isDirty();
+  $('#bPub').disabled = !d; $('#bReset').hidden = !d;
+  s.className = cls || (d ? 'dirty' : '');
+  s.textContent = msg || (d ? 'Есть неопубликованные правки' : (savedStamp ? 'Опубликовано ' + savedStamp.replace('_', ' ').replace(/-(\d\d)-(\d\d)$/, ':$1') : 'Всё опубликовано'));
+}
+let draftT;
+function touch() {
+  setStatus();
+  clearTimeout(draftT);
+  draftT = setTimeout(() => {
+    if (isDirty()) localStorage.setItem('menuDraft', JSON.stringify({base: published, at: new Date().toLocaleString('ru'), items: ordered()}));
+    else localStorage.removeItem('menuDraft');
+  }, 400);
+}
+function toast(t, ms = 2600) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, ms); }
+
+/* ---------- помощники ---------- */
+const imgSrc = it => pending[it.img] || (SITE + it.img + (it.v ? '?v=' + it.v : ''));
+const priceLabel = it => it.lst ? (it.lpr.split('|').length + ' поз.') : it.pr ? it.pr.split('|').map(p => p + ' ₽').join(' / ') : 'без цены';
+function problems(it) {
+  const p = [];
+  if (!it.nm.trim()) p.push('нет названия');
+  if (!it.nm_en.trim()) p.push('нет EN');
+  if (!it.pr && !it.lst && it.status !== 'archive') p.push('нет цены');
+  return p;
+}
+const TR = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+const slug = s => s.toLowerCase().split('').map(c => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'poz';
+
+/* ---------- список ---------- */
+function renderList() {
+  const q = $('#q').value.trim().toLowerCase();
+  sortables.forEach(s => s.destroy()); sortables = [];
+  const box = $('#groups'); box.innerHTML = '';
+  let n = 0;
+  for (const g of R.GROUPS) {
+    const list = items.filter(x => x.status === g);
+    const el = document.createElement('div'); el.className = 'grp';
+    el.innerHTML = `<div class="grp-h"><b>${GROUPS[g].t}</b><span>${list.length}</span></div><p>${GROUPS[g].d}</p><div class="rows" data-g="${g}"></div>`;
+    const rows = el.querySelector('.rows');
+    for (const it of list) {
+      n++;
+      const pr = problems(it);
+      const r = document.createElement('div');
+      r.className = 'row' + (it._id === sel ? ' on' : '') + (g === 'archive' ? ' arch' : '');
+      r.dataset.id = it._id;
+      r.hidden = q && !(it.nm + ' ' + it.nm_en).toLowerCase().includes(q);
+      r.innerHTML = `<div class="hd" title="Перетащить">⋮⋮</div><img src="${esc(imgSrc(it))}" alt="" loading="lazy">
+        <div><div class="nm">${esc(it.nm || 'Без названия')}</div><div class="sub">${esc(priceLabel(it))} · ${esc(KINDS[it.kind] || it.kind)}${pr.length ? ` · <span class="warn">${esc(pr[0])}</span>` : ''}</div></div>
+        <div class="no">${n}</div>`;
+      r.addEventListener('click', () => select(it._id));
+      rows.appendChild(r);
+    }
+    box.appendChild(el);
+    sortables.push(new Sortable(rows, {group: 'menu', handle: '.hd', animation: 150, delay: 0, fallbackOnBody: true, onEnd: syncFromDom}));
+  }
+}
+function syncFromDom() {
+  const byId = new Map(items.map(x => [x._id, x])), out = [];
+  document.querySelectorAll('#groups .rows').forEach(rows => rows.querySelectorAll('.row').forEach(r => {
+    const it = byId.get(r.dataset.id); it.status = rows.dataset.g; out.push(it);
+  }));
+  // закреплённая — одна: лишние уходят в спешл
+  out.filter(x => x.status === 'promo').slice(1).forEach(x => x.status = 'spec');
+  items = out; renderList(); if (sel) renderForm(); touch();
+}
+$('#q').addEventListener('input', renderList);
+
+/* ---------- выбор и форма ---------- */
+function select(id) { sel = id; renderList(); renderForm(); document.body.classList.add('editing'); $('#ed').scrollTop = 0; }
+const cur = () => items.find(x => x._id === sel);
+
+function variants(it) {
+  const pr = it.pr ? it.pr.split('|') : [''], kv = it.kbv ? it.kbv.split('|') : [], ke = it.kbv_en ? it.kbv_en.split('|') : [], kb = it.kbju ? it.kbju.split('|') : [];
+  const n = Math.max(pr.length, kv.length, kb.length, 1);
+  return Array.from({length: n}, (_, i) => ({ru: kv[i] || '', en: ke[i] || '', pr: pr[i] || '', k: (kb[i] || '').split(',')}));
+}
+function setVariants(it, vs) {
+  const named = vs.some(v => v.ru.trim());
+  it.pr = vs.every(v => !v.pr.trim()) ? '' : vs.map(v => v.pr.trim()).join('|');
+  it.kbv = named ? vs.map(v => v.ru.trim()).join('|') : '';
+  it.kbv_en = named ? vs.map(v => v.en.trim()).join('|') : '';
+  it.kbju = vs.every(v => !v.k.join('').trim()) ? '' : vs.map(v => [0, 1, 2, 3].map(i => (v.k[i] || '').trim()).join(',')).join('|');
+}
+function positions(it) {
+  const ru = it.ing ? it.ing.split(', ') : [], en = it.ing_en ? it.ing_en.split(', ') : [], pr = it.lpr ? it.lpr.split('|') : [];
+  return Array.from({length: Math.max(ru.length, pr.length)}, (_, i) => ({ru: ru[i] || '', en: en[i] || '', pr: pr[i] || ''}));
+}
+function setPositions(it, ps) {
+  const c = s => s.replace(/,\s*/g, ' ').trim();
+  it.ing = ps.map(p => c(p.ru)).join(', '); it.ing_en = ps.map(p => c(p.en)).join(', '); it.lpr = ps.map(p => p.pr.trim()).join('|');
+}
+
+function field(lbl, key, opt = {}) {
+  const it = cur(), v = it[key] ?? '';
+  const ctl = opt.area ? `<textarea data-k="${key}" rows="${opt.rows || 3}" placeholder="${esc(opt.ph || '')}">${esc(v)}</textarea>`
+    : `<input data-k="${key}" value="${esc(v)}" placeholder="${esc(opt.ph || '')}">`;
+  return `<div class="f"><label>${lbl}</label>${ctl}${opt.hint ? `<div class="hint" style="margin:5px 0 0">${opt.hint}</div>` : ''}</div>`;
+}
+
+function renderForm() {
+  const it = cur(), F = $('#form');
+  $('#empty').hidden = !!it;
+  if (!it) { F.innerHTML = ''; return; }
+  const vs = variants(it), tagTxt = it.status === 'archive' ? 'архив' : it.status === 'bottom' ? it.tagw : (it.status === 'spec' || it.status === 'promo') ? '!' : '';
+  const ar = (it.pin || '3/4').split('/');
+  F.innerHTML = `
+  <button class="back" type="button" data-a="back">← К списку</button>
+  <div class="top">
+    <div class="prev" style="aspect-ratio:${ar[0]}/${ar[1]}"><img src="${esc(imgSrc(it))}" alt="">${tagTxt ? `<div class="tg${tagTxt !== '!' ? ' w' : ''}">( <i>${esc(tagTxt)}</i> )</div>` : ''}</div>
+    <div>
+      <div class="h">${esc(it.nm || 'Без названия')}</div>
+      <label>Где в ленте</label>
+      <div class="seg" data-seg="status">${R.GROUPS.map(g => `<button type="button" data-v="${g}" class="${it.status === g ? 'on' : ''}">${STATUS_SHORT[g]}</button>`).join('')}</div>
+      <div class="acts">
+        <button type="button" data-a="up">↑ Выше</button><button type="button" data-a="down">↓ Ниже</button>
+        <button type="button" data-a="dup">Дублировать</button>
+        <button type="button" class="danger" data-a="del">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec"><h3>Название</h3>
+    <div class="g2">${field('Русский', 'nm')}${field('English', 'nm_en')}</div>
+    <div class="g2"><div><label>Раздел меню</label><select data-k="kind">${Object.entries(KINDS).map(([k, t]) => `<option value="${k}"${it.kind === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+    ${it.status === 'bottom' ? field('Слово в тэге', 'tagw', {ph: 'вино', hint: 'покажется в ленте как ( вино ); пусто — без тэга'}) : '<div></div>'}</div>
+    ${it.status === 'bottom' ? `<div class="g2"><div></div>${field('Тэг по-английски', 'tagw_en', {ph: 'wine'})}</div>` : ''}
+  </div>
+
+  <div class="sec"><h3>Фото <small>в ленте обрезается по выбранной высоте</small></h3>
+    <div class="photo"><button type="button" data-a="photo">Заменить фото</button>
+      <div class="seg" data-seg="pin">${PINS.map(([v, t]) => `<button type="button" data-v="${v}" class="${(it.pin || '3/4') === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="hint" style="margin-top:8px">Фото любого размера: обрежу по центру до 3:4 и сожму. ${pending[it.img] ? '<b>Новое фото уйдёт на сайт при публикации.</b>' : ''}</div>
+  </div>
+
+  ${it.lst ? `
+  <div class="sec"><h3>Позиции списка <small>каждая — строка в чеке</small></h3>
+    <table class="tbl" id="pos"><tr><th>Название</th><th>English</th><th class="num">Цена ₽</th><th></th></tr>
+    ${positions(it).map((p, i) => `<tr data-i="${i}"><td><input data-p="ru" value="${esc(p.ru)}"></td><td><input data-p="en" value="${esc(p.en)}"></td><td><input class="num" data-p="pr" value="${esc(p.pr)}" inputmode="numeric"></td><td class="x"><button type="button" class="ghost" data-a="pdel" title="Убрать">✕</button></td></tr>`).join('')}
+    </table><button type="button" class="add" data-a="padd">+ Позиция</button>
+    <div class="hint" style="margin-top:8px">Запятые в названиях не ставьте — они делят строки чека.</div>
+  </div>` : `
+  <div class="sec"><h3>Цена и КБЖУ <small>КБЖУ — на порцию, из таблицы кухни</small></h3>
+    <table class="tbl" id="var"><tr>${vs.length > 1 || vs[0].ru ? '<th>Вариант</th><th>English</th>' : ''}<th class="num">Цена ₽</th><th class="num2">ккал</th><th class="num2">Б</th><th class="num2">Ж</th><th class="num2">У</th>${vs.length > 1 ? '<th></th>' : ''}</tr>
+    ${vs.map((v, i) => `<tr data-i="${i}">${vs.length > 1 || vs[0].ru ? `<td><input data-v="ru" value="${esc(v.ru)}" placeholder="с курицей"></td><td><input data-v="en" value="${esc(v.en)}" placeholder="with chicken"></td>` : ''}
+      <td><input class="num" data-v="pr" value="${esc(v.pr)}" inputmode="numeric"></td>${[0, 1, 2, 3].map(k => `<td><input class="num2" data-v="k${k}" value="${esc(v.k[k] || '')}" inputmode="decimal"></td>`).join('')}
+      ${vs.length > 1 ? '<td class="x"><button type="button" class="ghost" data-a="vdel" title="Убрать вариант">✕</button></td>' : ''}</tr>`).join('')}
+    </table>
+    <button type="button" class="add" data-a="vadd">+ Вариант с другой ценой</button>
+    <div class="g2" style="margin-top:12px">${field('Объём / вес', 'vol', {ph: '150 мл'})}${field('English', 'vol_en', {ph: '150 ml'})}</div>
+  </div>
+  <div class="sec"><h3>Состав <small>через запятую — каждый пункт строкой в чеке</small></h3>
+    <div class="g2">${field('Русский', 'ing', {area: 1})}${field('English', 'ing_en', {area: 1})}</div>
+  </div>`}
+
+  <div class="sec"><h3>Цитата под чеком <small>итальянская, к блюду, без негатива</small></h3>
+    <div class="g2">${field('Цитата', 'msg', {area: 1, rows: 2})}${field('English', 'msg_en', {area: 1, rows: 2})}</div>
+    <div class="g2">${field('Автор / источник', 'src', {ph: 'итальянская пословица'})}${field('English', 'src_en', {ph: 'Italian proverb'})}</div>
+  </div>
+
+  <div class="sec"><details><summary>Служебное</summary>
+    <div class="g2">${field('Описание фото (для поиска и незрячих)', 'alt')}<div><label>Тон снимка</label><select data-k="tone"><option value="light"${it.tone !== 'dark' ? ' selected' : ''}>светлый</option><option value="dark"${it.tone === 'dark' ? ' selected' : ''}>тёмный</option></select></div></div>
+    <div class="g2">${field('Группа похожих', 'sim', {hint: 'карточки с одинаковой группой сайт не ставит рядом'})}<div><label class="chk"><input type="checkbox" data-k="lst"${it.lst ? ' checked' : ''}> Список без состава (как вино, пиво)</label></div></div>
+  </details></div>`;
+}
+
+/* ввод в форму */
+$('#form').addEventListener('input', e => {
+  const it = cur(), t = e.target; if (!it) return;
+  if (t.dataset.k) {
+    it[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
+    if (t.dataset.k === 'lst') { renderForm(); }
+    if (t.dataset.k === 'nm') document.querySelector('#form .top .h').textContent = t.value || 'Без названия';
+  } else if (t.dataset.v) {
+    const vs = variants(it), i = +t.closest('tr').dataset.i, k = t.dataset.v;
+    if (k[0] === 'k' && k.length === 2) vs[i].k[+k[1]] = t.value; else vs[i][k] = t.value;
+    setVariants(it, vs);
+  } else if (t.dataset.p) {
+    const ps = positions(it); ps[+t.closest('tr').dataset.i][t.dataset.p] = t.value; setPositions(it, ps);
+  }
+  liveRow(it); touch();
+});
+$('#form').addEventListener('change', e => { if (e.target.dataset.k === 'kind' || e.target.dataset.k === 'tone') { cur()[e.target.dataset.k] = e.target.value; liveRow(cur()); touch(); } });
+function liveRow(it) {
+  const r = document.querySelector(`.row[data-id="${it._id}"]`); if (!r) return;
+  const pr = problems(it);
+  r.querySelector('.nm').textContent = it.nm || 'Без названия';
+  r.querySelector('.sub').innerHTML = `${esc(priceLabel(it))} · ${esc(KINDS[it.kind] || it.kind)}${pr.length ? ` · <span class="warn">${esc(pr[0])}</span>` : ''}`;
+}
+
+$('#form').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const it = cur(), seg = b.closest('.seg');
+  if (seg) {
+    if (seg.dataset.seg === 'status') moveTo(it, b.dataset.v);
+    else { it.pin = b.dataset.v; renderForm(); touch(); }
+    return;
+  }
+  const a = b.dataset.a;
+  if (a === 'back') { document.body.classList.remove('editing'); return; }
+  if (a === 'up' || a === 'down') return shift(it, a === 'up' ? -1 : 1);
+  if (a === 'dup') {
+    const c = {...JSON.parse(JSON.stringify(it)), _id: uid(), nm: it.nm + ' (копия)', status: it.status === 'promo' ? 'spec' : it.status};
+    items.splice(items.indexOf(it) + 1, 0, c); sel = c._id; renderList(); renderForm(); touch(); return;
+  }
+  if (a === 'del') {
+    if (!confirm(`Удалить «${it.nm}» с сайта совсем?\n\nЕсли позиция просто вышла из меню — лучше перенести в «Архив».`)) return;
+    items = items.filter(x => x !== it); sel = null; renderList(); renderForm(); touch(); document.body.classList.remove('editing'); return;
+  }
+  if (a === 'photo') { $('#file').click(); return; }
+  if (a === 'vadd') { const vs = variants(it); if (vs.length === 1 && !vs[0].ru) vs[0].ru = 'вариант 1'; vs.push({ru: 'вариант ' + (vs.length + 1), en: '', pr: '', k: []}); setVariants(it, vs); renderForm(); touch(); return; }
+  if (a === 'vdel') { const vs = variants(it); vs.splice(+b.closest('tr').dataset.i, 1); if (vs.length === 1) { vs[0].ru = ''; vs[0].en = ''; } setVariants(it, vs); renderForm(); touch(); return; }
+  if (a === 'padd') { const ps = positions(it); ps.push({ru: '', en: '', pr: ''}); setPositions(it, ps); renderForm(); touch(); const ins = document.querySelectorAll('#pos tr:last-child input'); ins[0] && ins[0].focus(); return; }
+  if (a === 'pdel') { const ps = positions(it); ps.splice(+b.closest('tr').dataset.i, 1); setPositions(it, ps); renderForm(); touch(); return; }
+});
+
+function moveTo(it, g) {
+  if (g === 'promo') items.filter(x => x.status === 'promo' && x !== it).forEach(x => x.status = 'spec');
+  it.status = g;
+  // в конец своей группы
+  items = items.filter(x => x !== it); const last = items.map(x => x.status).lastIndexOf(g);
+  items.splice(last + 1, 0, it);
+  renderList(); renderForm(); touch();
+}
+function shift(it, d) {
+  const same = items.filter(x => x.status === it.status), i = same.indexOf(it), j = i + d;
+  if (j < 0 || j >= same.length) return toast(d < 0 ? 'Уже первая в группе' : 'Уже последняя в группе');
+  const a = items.indexOf(it), b = items.indexOf(same[j]);
+  [items[a], items[b]] = [items[b], items[a]];
+  renderList(); touch();
+}
+
+/* новое фото: центр 3:4 → 960×1280 webp, тон по яркости */
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const it = cur();
+  try {
+    const bmp = await createImageBitmap(f);
+    const W = 960, H = 1280, cv = Object.assign(document.createElement('canvas'), {width: W, height: H}), cx = cv.getContext('2d');
+    let sw = bmp.width, sh = bmp.height;
+    if (sw * 4 > sh * 3) sw = Math.round(sh * 3 / 4); else sh = Math.round(sw * 4 / 3);
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, W, H);
+    const px = cx.getImageData(0, 0, W, H).data; let s = 0, n = 0;
+    for (let i = 0; i < px.length; i += 4 * 97) { s += .2126 * px[i] + .7152 * px[i + 1] + .0722 * px[i + 2]; n++; }
+    const url = cv.toDataURL('image/webp', .8);
+    if (!url.startsWith('data:image/webp')) throw new Error('браузер не умеет webp — откройте админку в Chrome');
+    const stamp = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
+    if (pending[it.img]) delete pending[it.img];
+    it.img = `img/feed/${slug(it.nm_en || it.nm)}-${stamp}.webp`; it.v = ''; it.w = W; it.h = H; it.ar = W + '/' + H; it.tone = s / n > 120 ? 'light' : 'dark';
+    pending[it.img] = url;
+    renderList(); renderForm(); touch(); toast('Фото готово — уйдёт на сайт при публикации');
+  } catch (err) { alert('Не получилось обработать фото: ' + err.message); }
+});
+
+/* новая позиция */
+$('#bAdd').addEventListener('click', () => {
+  const it = {_id: uid(), status: 'normal', nm: '', nm_en: '', kind: 'pizza', img: 'img/feed/margarita.webp', v: '2', w: 960, h: 1280, alt: '', ar: '960/1280', pin: '3/4', tone: 'light', sim: '',
+    pr: '', kbv: '', kbv_en: '', kbju: '', vol: '', vol_en: '', ing: '', ing_en: '', msg: '', msg_en: '', src: 'итальянская пословица', src_en: 'Italian proverb', lst: false, lpr: '', tagw: '', tagw_en: ''};
+  const last = items.map(x => x.status).lastIndexOf('normal'); items.splice(last + 1, 0, it);
+  $('#q').value = ''; select(it._id); touch();
+  setTimeout(() => { const i = document.querySelector('#form [data-k="nm"]'); i && i.focus(); }, 50);
+  toast('Новая позиция в «Основной ленте». Замените фото — сейчас стоит заглушка.', 4000);
+});
+
+/* публикация */
+$('#bPub').addEventListener('click', async () => {
+  const list = ordered(), bad = list.filter(x => !x.nm.trim());
+  if (bad.length) { select(bad[0]._id); return alert('У позиции нет названия — заполните или удалите её.'); }
+  const noPhoto = list.filter(x => x.img === 'img/feed/margarita.webp' && x.nm !== 'Маргарита');
+  if (noPhoto.length && !confirm(`У «${noPhoto[0].nm}» осталось фото-заглушка (маргарита). Всё равно публиковать?`)) return;
+  const b = $('#bPub'); b.disabled = true; setStatus('Публикую…', '');
+  try {
+    const now = await loadPublished();
+    if ((now.saved || '') !== savedStamp && !confirm('Пока вы правили, меню кто-то уже опубликовал (' + (now.saved || '?') + '). Перезаписать своими правками?')) { setStatus(); return; }
+    const clean = strip(list), used = new Set(clean.map(x => x.img));
+    const images = Object.entries(pending).filter(([k]) => used.has(k)).map(([key, url]) => ({key, b64: url.split(',')[1]}));
+    const r = await api('save', {menu: {version: 1, items: clean}, feed: R.feedHTML(clean, ''), images});
+    published = JSON.stringify(clean); savedStamp = r.saved; pending = {};
+    items = clean.map(x => ({...x, _id: (list.find(y => y.nm === x.nm) || {})._id || uid()}));
+    localStorage.removeItem('menuDraft');
+    renderList(); if (sel) renderForm(); setStatus('Опубликовано — обновите сайт', 'ok');
+    toast('Готово! Изменения уже на сайте');
+  } catch (err) { setStatus('Ошибка: ' + err.message, 'dirty'); alert('Не опубликовалось: ' + err.message); }
+  finally { $('#bPub').disabled = !isDirty(); }
+});
+
+$('#bReset').addEventListener('click', () => {
+  if (!confirm('Отменить все неопубликованные правки?')) return;
+  items = JSON.parse(published).map(x => ({...x, _id: uid()})); pending = {}; sel = null;
+  localStorage.removeItem('menuDraft'); renderList(); renderForm(); setStatus();
+});
+$('#bSite').addEventListener('click', () => open(SITE + '#menu', '_blank'));
+
+/* история */
+$('#bHist').addEventListener('click', async () => {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<div><div class="h">История</div><p style="color:var(--mute);margin-top:0">Перед каждой публикацией сохраняется прошлая версия. Выберите — она откроется как черновик, потом нажмите «Опубликовать».</p><ul><li>Загружаю…</li></ul><div class="bar"><button type="button" data-x>Закрыть</button></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m || e.target.dataset.x !== undefined) m.remove(); });
+  try {
+    const r = await api('history'), ul = m.querySelector('ul');
+    ul.innerHTML = r.items.length ? r.items.map(k => { const t = k.match(/menu-(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)/); return `<li><span>${t ? `${t[3]}.${t[2]}.${t[1]} ${t[4]}:${t[5]}` : k}</span><button type="button" data-k="${esc(k)}">Открыть</button></li>`; }).join('') : '<li>Пока пусто — история появится после первой публикации.</li>';
+    ul.addEventListener('click', async e => {
+      const k = e.target.dataset.k; if (!k) return;
+      if (isDirty() && !confirm('Текущие неопубликованные правки пропадут. Открыть эту версию?')) return;
+      const v = await (await fetch(SITE + k, {cache: 'no-store'})).json();
+      items = v.items.map(x => ({...x, _id: uid()})); pending = {}; sel = null;
+      renderList(); renderForm(); touch(); m.remove(); toast('Версия открыта как черновик — проверьте и опубликуйте');
+    });
+  } catch (err) { m.querySelector('ul').innerHTML = `<li>Ошибка: ${esc(err.message)}</li>`; }
+});
+
+const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+addEventListener('resize', setHH); setInterval(setHH, 1000);
+addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
