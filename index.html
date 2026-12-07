@@ -1002,10 +1002,10 @@
   }
   /* телефон (Дарий, 2026-12-07): текст «Издаём пиццу на Таганке…» скрыт, остались тарелка слева и пиала справа, меню поднято к рисунку */
   @media (max-width:820px){
-    #menu .mh-ttl{display:flex;justify-content:space-between;align-items:center;margin:4vw 0 0}
+    #menu .mh-ttl{display:flex;justify-content:space-between;align-items:flex-end;margin:4vw 0 0}   /* пиала стоит на одной линии с тарелкой (по низу) */
     #menu .mh-ttl .m1,#menu .mh-ttl .mr{display:contents}
     #menu .mh-ttl .m1 > span,#menu .mh-ttl .mr > span,#menu h2.mh-ttl .m3{display:none}
-    #menu .mh-ttl .ii-oil{order:2}
+    #menu .mh-ttl .ii-oil{order:2;margin:0 5vw 0 0}
     #menu .mhead{margin-bottom:0}
     #menu .mopen-w{margin-top:3vw}
   }
