@@ -1051,10 +1051,14 @@
 </style>
 <style>[hidden]{display:none!important}
   /* news (Дарий, 2026-12-07): «Выпуск 1» → заголовок → видео (исходник, без пережатия) → текст из карусели инсты со ссылками на позиции */
-  #news .nw{width:min(400px,100%);margin-top:clamp(40px,8vh,110px)}
+  #news .nw{margin-top:clamp(40px,8vh,110px)}
+  #news .nw-v,#news .nw-tx{max-width:400px}
+  #news .nw-t{white-space:nowrap}
   #news .nw-no{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:var(--caps-ls);color:var(--mute)}
-  #news .nw-t{margin:0 0 18px;font:400 clamp(40px,4.2vw,72px)/1.165 var(--serif);letter-spacing:-.01em;filter:url(#thin-m)}   /* как заголовок меню «Издаём пиццу…»: узкий Times, обычное начертание + тонкая обводка */
-  @media (max-width:820px){#news .nw-t{font-size:calc((100vw - 2 * var(--gut)) / 8.75);filter:url(#thin-m)}}
+  /* заголовок выпуска = заголовок «О нас» («Издаём пиццу / на Таганке / всегда свежий тираж»): капс, тот же кегль, шаг строк и тонкая обводка (Дарий, 2026-12-07) */
+  #news{--ax:calc(5.21vw - var(--gut))}
+  #news .nw-t{margin:0 0 .3em;font:400 calc((100vw - 2 * var(--gut) - 2 * var(--ax)) / 10.45)/1.165 var(--serif);text-transform:uppercase;letter-spacing:-.01em;filter:url(#thin)}
+  @media (max-width:820px){#news{--ax:16px}#news .nw-t{filter:url(#thin-m)}}
   #news .nw-v{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000}
   #news .nw-tx{margin:14px 0 0;font-family:var(--serif);font-size:clamp(18px,1.4vw,21px);line-height:1.25;text-wrap:pretty}
   @media (max-width:820px){#news .nw{margin-top:30px}}
