@@ -1000,11 +1000,14 @@
     #menu .mh-ttl .nf .t{display:inline;filter:url(#thin)}
     #menu .mh-ttl .iim{position:static;display:inline-block;width:.71em;height:auto;vertical-align:.05em;margin:0 .06em}
   }
-  /* телефон (Дарий, 2026-12-07): текст «Издаём пиццу на Таганке…» скрыт, меню поднято к рисунку */
+  /* телефон (Дарий, 2026-12-07): текст «Издаём пиццу на Таганке…» скрыт, остались тарелка слева и пиала справа, меню поднято к рисунку */
   @media (max-width:820px){
-    #menu .mh-ttl{display:none}
+    #menu .mh-ttl{display:flex;justify-content:space-between;align-items:center;margin:4vw 0 0}
+    #menu .mh-ttl .m1,#menu .mh-ttl .mr{display:contents}
+    #menu .mh-ttl .m1 > span,#menu .mh-ttl .mr > span,#menu h2.mh-ttl .m3{display:none}
+    #menu .mh-ttl .ii-oil{order:2}
     #menu .mhead{margin-bottom:0}
-    #menu .mopen-w{margin-top:4vw}
+    #menu .mopen-w{margin-top:3vw}
   }
 
   /* ===== ЧЕК v2 (Дарий, 2026-10-21, референсы — кассовые чеки): одна гарнитура Oswald L, один цвет, без мелкого и без Times-цифр.
