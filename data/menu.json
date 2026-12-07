@@ -2,7 +2,7 @@
  "version": 1,
  "items": [
   {
-   "status": "promo",
+   "status": "spec",
    "nm": "Пицца с трюфелем, моцареллой и козьим сыром",
    "nm_en": "Pizza with truffle, mozzarella and goat cheese",
    "kind": "pizza",
@@ -689,7 +689,7 @@
    "nm_en": "Mortadella & artichokes",
    "kind": "pizza",
    "img": "img/feed/mortadella-artishoki-f.webp",
-   "v": "",
+   "v": "2",
    "w": 960,
    "h": 1269,
    "alt": "С мортаделлой и артишоками",
@@ -1583,5 +1583,5 @@
    "tagw_en": ""
   }
  ],
- "saved": "2026-12-07_00-53-35"
+ "saved": "2026-12-07_01-14-40"
 }
