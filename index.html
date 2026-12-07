@@ -251,7 +251,11 @@
   .cans .c3{height:clamp(144px,15.6dvh,168px);justify-self:end;grid-column:2}
   /* одинарная банка — концевой рисунок внизу раздела «Меню» (Дарий, 2026-09-28) */
   .can-end{margin:clamp(32px,5vw,56px) 0 0}
-  .feed .can-end.in-grid{margin:0;align-self:end;justify-self:end}   /* в пустой ячейке последнего ряда ленты (Дарий, 2026-12-07) */
+  .feed .can-end.in-grid{margin:0 1.8vw 0 0;align-self:end;justify-self:end}   /* в пустой ячейке последнего ряда ленты, чуть левее края (Дарий, 2026-12-07) */
+  @media (max-width:820px){.feed .can-end.in-grid{margin-right:5.5vw}}
+  /* «( наверх )» над банкой: банка и подпись — одна кнопка, плавный быстрый скролл наверх */
+  .can-end{display:flex;flex-direction:column;align-items:center;cursor:pointer;width:max-content}
+  .can-end .can-up{font-size:12px;margin:0 0 8px;padding:0;background:none;border:0;color:inherit}
   /* лежачая банка (Дарий, 2026-09-30): белая линия той же толщины, что у пиццы на банках вверху — ширина подобрана так, что контур 10/459 = 10/1465 пиццы */
   .can-end img{display:block;width:7.17vw;height:auto}
   @media (max-width:820px){.can-end img{width:22.2vw}}
@@ -1355,7 +1359,7 @@
       <figure class="fc" data-kind="pizza" data-tone="light" data-end="1" tabindex="0" role="button" data-nm="Пицца с инжиром" data-nm-en="Fig pizza" data-msg="У кого есть время, пусть не ждёт времени." data-msg-en="Who has time should not wait for time." data-src="итальянская пословица" data-src-en="Italian proverb" data-ing="сливки, моцарелла, свежий инжир, панчетта, руккола, мёд" data-ing-en="cream, mozzarella, fresh figs, pancetta, rocket, honey" data-kbju="1088,39,65,90" data-tg="1" data-arch="1" style="--ar:960/1286;--pin:1/1"><div class="im"><img src="img/feed/inzhir.webp" width="960" height="1286" loading="lazy" alt="Пицца с инжиром"><span class="tag" aria-hidden="true"><i class="w" data-w="архив" data-w-en="archive" data-en="archive">архив</i></span></div><figcaption class="cap" data-n="51" data-en="Fig pizza">Пицца с инжиром</figcaption></figure>
 <!--/FEED-->
     </div></div>
-    <div class="can-end" aria-hidden="true"><img src="img/doodles/banka-lezhit.svg" width="459" height="299" alt=""></div>
+    <div class="can-end"><button class="pb can-up" type="button" data-i18n="canUp">наверх</button><img src="img/doodles/banka-lezhit.svg" width="459" height="299" alt=""></div>
   </section>
 
   <!-- ЗАБРОНИРОВАТЬ = контакты + карта -->
@@ -1558,6 +1562,12 @@
      Пробуем несколько настроек (насколько вперёд смотреть в очередь и как сильно тянуть частый тип вперёд), считаем общий штраф
      соседства и оставляем лучшую раскладку. Закреплённая акция всегда первая (Дарий, 2026-09-30) */
   const CAN = document.querySelector('.can-end'), CAN_AT = CAN && [CAN.parentNode, CAN.nextSibling];
+  /* банка в конце ленты = «наверх»: быстрый, но плавный скролл (≈0,45 с, замедление к концу) */
+  if (CAN) CAN.addEventListener('click', () => {
+    const y0 = scrollY, t0 = performance.now(), T = Math.min(650, 250 + y0 / 20);
+    const step = t => { const k = Math.min(1, (t - t0) / T); scrollTo(0, y0 * Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
   const canHome = () => { if (CAN && CAN.parentNode !== CAN_AT[0]) CAN_AT[0].insertBefore(CAN, CAN_AT[1]); CAN && (CAN.classList.remove('in-grid'), CAN.style.marginBottom = ''); };
   function placeFeed(n){
     shown = visible();
@@ -2194,6 +2204,7 @@
     priv0:'<sup>§</sup>Privacy policy',
     priv1:'<p>This site is the information page of the Pizza Publishing House pizzeria (Moscow, Mayakovskogo lane, 2). Site owner: Solntsestoyanie LLC, INN 9718289650, OGRN 1257700537302, address: 109147, Moscow, Mayakovskogo lane 2, premises 1/1, e-mail <a href="mailto:pizza2@internet.ru">pizza2@internet.ru</a>.</p><p>The site does not collect or store personal data: it has no forms, registration, online ordering, counters or analytics. It sets no cookies of its own. The chosen interface language is stored in the visitor\'s browser (localStorage) and is not transmitted anywhere.</p><p>The Book page embeds a Yandex Maps widget. When it loads, the browser contacts Yandex servers, which may use their own cookies under the <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener">Yandex privacy policy</a>.</p><p>Pages are served by the hosting provider Yandex.Cloud LLC, which receives the technical request data (IP address, browser type) needed to serve the page. The site has no access to this data and does not process it.</p><p>Tables are booked by phone; calls and messages happen outside the site.</p><p>Questions about this policy: e-mail <a href="mailto:pizza2@internet.ru">pizza2@internet.ru</a>. Revision of 20 September 2026.</p>',
     newsNo:'Issue 1',
+    canUp:'to top',
     newsT:'Crab season',
     news1:'We are launching crab season with 3&nbsp;new dishes: <a class="u" href="#menu/pitstsa-s-krabom" data-poz="pitstsa-s-krabom">crab pizza</a>, <a class="u" href="#menu/salat-s-krabom-i-tomatami" data-poz="salat-s-krabom-i-tomatami">crab and tomato salad</a>, <a class="u" href="#menu/krab-s-sousom-gollandez" data-poz="krab-s-sousom-gollandez">crab with hollandaise</a>. Very tasty and a&nbsp;little pricey&nbsp;:)',
     book1:'<sup>1</sup>Tables by phone: <a class="u" href="tel:+79670796093">+7 967 079-60-93</a>.',
