@@ -251,6 +251,7 @@
   .cans .c3{height:clamp(144px,15.6dvh,168px);justify-self:end;grid-column:2}
   /* одинарная банка — концевой рисунок внизу раздела «Меню» (Дарий, 2026-09-28) */
   .can-end{margin:clamp(32px,5vw,56px) 0 0}
+  .feed .can-end.in-grid{margin:0;align-self:center;justify-self:center}   /* в пустой ячейке последнего ряда ленты (Дарий, 2026-12-07) */
   /* лежачая банка (Дарий, 2026-09-30): белая линия той же толщины, что у пиццы на банках вверху — ширина подобрана так, что контур 10/459 = 10/1465 пиццы */
   .can-end img{display:block;width:7.17vw;height:auto}
   @media (max-width:820px){.can-end img{width:22.2vw}}
@@ -764,6 +765,7 @@
   #home .hm{font-size:clamp(90px,7.35vw,132px)}   /* без наклона, прямой Times (Дарий, 2026-11-05) */
   #home .hm{filter:url(#thin)}   /* тоньше, как большие заголовки: эрозия контура (Дарий, 2026-10-21) */
   @media (max-width:820px){#home .hm{filter:url(#thin-m)}}
+  #home .hm{text-transform:uppercase;letter-spacing:-.01em}   /* «МЕНЮ» на главной — как заголовок «О нас»: капс узким Times (Дарий, 2026-12-07) */
   @media (hover:hover){.pb:not(.on):hover{opacity:.6}}
   .ov .x.pb{font-size:var(--nav)}
 
@@ -1168,9 +1170,11 @@
   .lb.lst .tx.rc .ing li > span:first-child{min-width:0}
   .lb .tx.rc .rc-lp{flex:0 0 auto;white-space:nowrap;text-transform:none}
   .lb.lst .tx.rc .ing li{justify-content:flex-start;gap:0}
+  .lb.lst .tx.rc .ing li{position:relative}
+  .lb .tx.rc .rc-nm{flex:1 1 auto;margin-right:1.9em}   /* место под отточие хотя бы в 3 точки после самой длинной строки */
   .lb .tx.rc .rc-n{flex:0 0 2.1em;align-self:flex-start}
-  .lb .tx.rc .rc-nm{flex:0 1 auto;min-width:0}
-  .lb .tx.rc .rc-ld{flex:1 1 1.2em;min-width:1.2em;align-self:flex-end;margin:0 .35em .3em;height:2px;background:radial-gradient(circle,currentColor 1px,transparent 1.2px) 0 50%/7px 2px space no-repeat}   /* крупнее точки (Дарий, 2026-12-07) */
+  .lb .tx.rc .rc-nm{min-width:0}
+  .lb .tx.rc .rc-ld{position:absolute;left:auto;right:auto;margin:0;height:2px;background:radial-gradient(circle,currentColor 1px,transparent 1.2px) 0 50%/7px 2px space no-repeat}   /* крупнее точки (Дарий, 2026-12-07) */
 </style>
 </head>
 <body>
@@ -1553,6 +1557,8 @@
      data-kind (pizza, dessert, starter, drink, table, bake) — штраф 2, data-tone (тон кадра) — 0.5, data-sim (одно блюдо на разных кадрах) — 4.
      Пробуем несколько настроек (насколько вперёд смотреть в очередь и как сильно тянуть частый тип вперёд), считаем общий штраф
      соседства и оставляем лучшую раскладку. Закреплённая акция всегда первая (Дарий, 2026-09-30) */
+  const CAN = document.querySelector('.can-end'), CAN_AT = CAN && [CAN.parentNode, CAN.nextSibling];
+  const canHome = () => { if (CAN && CAN.parentNode !== CAN_AT[0]) CAN_AT[0].insertBefore(CAN, CAN_AT[1]); CAN && CAN.classList.remove('in-grid'); };
   function placeFeed(n){
     shown = visible();
     const H = new Map(cards.map(c => { const [a, b] = (getComputedStyle(c).getPropertyValue('--pin').trim() || '3/4').split('/').map(Number);
@@ -1610,8 +1616,13 @@
     feed.classList.toggle('grid', GRID);
     if (GRID) { const rows = Math.max(...top.spans.map(s => s.length)), out = [];
       for (let r = 0; r < rows; r++) top.spans.forEach(s => s[r] && out.push(s[r].c));
-      feed.replaceChildren(...out); return; }
+      feed.replaceChildren(...out);
+      if (CAN && out.length % n) { feed.appendChild(CAN); CAN.classList.add('in-grid'); } else canHome();   /* банка — в пустую ячейку последнего ряда */
+      return; }
     feed.replaceChildren(...top.spans.map(sp => { const col = document.createElement('div'); col.className = 'fcol'; sp.forEach(x => col.appendChild(x.c)); return col; }));
+    /* банка в конце ленты — в пустой низ самой короткой колонки, а не под всей лентой (Дарий, 2026-12-07) */
+    const ys = top.spans.map(sp => sp.length ? sp[sp.length - 1].y1 : 0), lo = ys.indexOf(Math.min(...ys));
+    if (CAN && Math.max(...ys) - ys[lo] > .55) { canHome(); feed.children[lo].appendChild(CAN); } else canHome();
   }
   layFeed();
   new ResizeObserver(layFeed).observe(feed);
@@ -1700,7 +1711,22 @@
     lb.querySelector('.im').innerHTML = img ? `<img src="${img.src}" alt="${c.dataset.nm}">`
       : c.classList.contains('txt') ? `<div class="frm"><span style="${c.querySelector('.tw').getAttribute('style') || ''}">${lb.querySelector('.ttl').textContent}</span></div>` : '';
     fixOrphans(lb);
+    requestAnimationFrame(fixLd);
   }
+  /* отточие в списке (вино/пиво/б/а): от конца ПОСЛЕДНЕЙ строки названия до цены, а не от правого края блока названия (Дарий, 2026-12-07) */
+  function fixLd(){
+    if (!lb.classList.contains('lst')) return;
+    lb.querySelectorAll('.ing li').forEach(li => {
+      const nm = li.querySelector('.rc-nm'), ld = li.querySelector('.rc-ld'), pr = li.querySelector('.rc-lp'); if (!nm || !ld || !pr) return;
+      const r = document.createRange(); r.selectNodeContents(nm);
+      const rs = [...r.getClientRects()].filter(x => x.width > 0); if (!rs.length) return;
+      const last = rs[rs.length - 1], L = li.getBoundingClientRect(), P = pr.getBoundingClientRect(), em = parseFloat(getComputedStyle(li).fontSize);
+      ld.style.left = (last.right - L.left + .35 * em) + 'px';
+      ld.style.right = (L.right - P.left + .35 * em) + 'px';
+      ld.style.top = (last.bottom - L.top - .3 * em - 2) + 'px';
+    });
+  }
+  addEventListener('resize', () => { if (lb.classList.contains('on')) fixLd(); });
   /* короткое слово не остаётся в конце строки: пробел после него — неразрывный.
      Работает по текстовым узлам, поэтому ловит и тексты, вставленные скриптом, и смену языка */
   const SHORT = /(^|[\s\u00a0(«"])(в|во|к|ко|с|со|у|о|об|обо|от|из|на|по|за|до|для|без|над|под|при|про|и|а|но|да|не|ни|что|как|или|же|ли|бы|a|an|the|of|to|in|on|at|by|for|and|or|&) (?=\S)/gi;
