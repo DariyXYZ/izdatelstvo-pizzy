@@ -375,7 +375,7 @@
   },
   {
    "status": "top",
-   "nm": "С креветками, цукини, миндалём и рикоттой",
+   "nm": "Пицца с креветками, цукини, миндалём и рикоттой",
    "nm_en": "Shrimp, zucchini, almond & ricotta",
    "kind": "pizza",
    "img": "img/feed/krevetki-cukini-f.webp",
@@ -437,7 +437,7 @@
   },
   {
    "status": "top",
-   "nm": "Четыре мяса",
+   "nm": "Пицца четыре мяса",
    "nm_en": "Four meats",
    "kind": "pizza",
    "img": "img/feed/chetyre-myasa-2.webp",
@@ -468,7 +468,7 @@
   },
   {
    "status": "top",
-   "nm": "С ветчиной, грибами, оливками и артишоками",
+   "nm": "Пицца с ветчиной, грибами, оливками и артишоками",
    "nm_en": "Ham, mushrooms, olives & artichokes",
    "kind": "pizza",
    "img": "img/feed/vetchina-griby-artishoki-f.webp",
@@ -716,7 +716,7 @@
   },
   {
    "status": "normal",
-   "nm": "Грибная",
+   "nm": "Пицца грибная",
    "nm_en": "Mushroom",
    "kind": "pizza",
    "img": "img/feed/gribnaya-f.webp",
@@ -747,7 +747,7 @@
   },
   {
    "status": "normal",
-   "nm": "Груша с горгонзолой",
+   "nm": "Пицца груша с горгонзолой",
    "nm_en": "Pear & gorgonzola",
    "kind": "pizza",
    "img": "img/feed/grusha-gorgonzola-f.webp",
@@ -809,7 +809,7 @@
   },
   {
    "status": "normal",
-   "nm": "С мортаделлой и артишоками",
+   "nm": "Пицца с мортаделлой и артишоками",
    "nm_en": "Mortadella & artichokes",
    "kind": "pizza",
    "img": "img/feed/mortadella-artishoki-f.webp",
@@ -840,7 +840,7 @@
   },
   {
    "status": "normal",
-   "nm": "Острая диавола с ндуей, спьяната калаброй и чили",
+   "nm": "Пицца острая диавола с ндуей, спьяната калаброй и чили",
    "nm_en": "Spicy diavola with nduja, spianata calabra and chili",
    "kind": "pizza",
    "img": "img/feed/pepperoni-f.webp",
@@ -902,7 +902,7 @@
   },
   {
    "status": "normal",
-   "nm": "Капрезе",
+   "nm": "Пицца Капрезе",
    "nm_en": "Caprese",
    "kind": "pizza",
    "img": "img/feed/kapreze-f.webp",
@@ -933,7 +933,7 @@
   },
   {
    "status": "normal",
-   "nm": "Маргарита",
+   "nm": "Пицца Маргарита",
    "nm_en": "Margherita",
    "kind": "pizza",
    "img": "img/feed/margarita.webp",
@@ -978,7 +978,7 @@
    "lpr": "",
    "tagw": "",
    "tagw_en": "",
-   "nm": "Пепперони",
+   "nm": "Пицца Пепперони",
    "nm_en": "Pepperoni",
    "img": "img/feed/pepperoni-pizza.webp",
    "h": 1278,
@@ -1009,7 +1009,7 @@
    "lpr": "",
    "tagw": "",
    "tagw_en": "",
-   "nm": "Четыре сыра",
+   "nm": "Пицца четыре сыра",
    "nm_en": "Four cheeses",
    "img": "img/feed/chetyre-syra-f.webp",
    "h": 1286,
@@ -1026,7 +1026,7 @@
   },
   {
    "status": "normal",
-   "nm": "Страчателла с пармой",
+   "nm": "Пицца страчателла с пармой",
    "nm_en": "Stracciatella & Parma ham",
    "kind": "pizza",
    "img": "img/feed/strachatella-parma.webp",
@@ -1057,7 +1057,7 @@
   },
   {
    "status": "normal",
-   "nm": "Страчателла брезаола",
+   "nm": "Пицца страчателла брезаола",
    "nm_en": "Stracciatella & bresaola",
    "kind": "pizza",
    "img": "img/feed/chetyre-myasa-f.webp",
@@ -1367,7 +1367,7 @@
   },
   {
    "status": "normal",
-   "nm": "С анчоусами, печёным перцем и страчателлой",
+   "nm": "Пицца с анчоусами, печёным перцем и страчателлой",
    "nm_en": "Anchovies, roasted pepper & stracciatella",
    "kind": "pizza",
    "img": "img/feed/anchousy.webp",
@@ -1460,7 +1460,7 @@
   },
   {
    "status": "normal",
-   "nm": "Четыре сезона",
+   "nm": "Пицца четыре сезона",
    "nm_en": "Four seasons",
    "kind": "pizza",
    "img": "img/feed/chetyre-sezona.webp",
@@ -1522,7 +1522,7 @@
   },
   {
    "status": "normal",
-   "nm": "С тунцом, оливками и красным луком",
+   "nm": "Пицца с тунцом, оливками и красным луком",
    "nm_en": "Tuna, olives & red onion",
    "kind": "pizza",
    "img": "img/feed/diavola-f.webp",
