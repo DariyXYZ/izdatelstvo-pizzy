@@ -2398,17 +2398,16 @@
   new MutationObserver(fitM3).observe(document.querySelector('#menu .mh-ttl'), {childList:true});
 </script>
 <script>
-/* ручка на чеке: рисуем мышкой красным, линия сглаживается; рисунок у каждой позиции свой, живёт до перезагрузки (Дарий, 2026-12-15) */
+/* ручка на чеке: рисуем мышкой красным, линия сглаживается; при выходе из позиции стирается, нигде не храним (Дарий, 2026-12-15) */
 (() => {
   const lb = document.getElementById('lb'), inn = lb && lb.querySelector('.in'), tx = lb && lb.querySelector('.tx.rc'), pic = lb && lb.querySelector('.pic'), ttl = tx && tx.querySelector('.ttl');
   if (!inn || !tx || !pic) return;
   const mq = matchMedia('(min-width:821px) and (hover:hover) and (pointer:fine)');
   const cv = document.createElement('canvas'); cv.className = 'rc-pen'; cv.setAttribute('aria-hidden', 'true');
   inn.appendChild(cv);
-  const ctx = cv.getContext('2d'), INK = '#e3262b', W = 2.6, store = new Map();
+  const ctx = cv.getContext('2d'), INK = '#e3262b', W = 2.6;
+  let list = [];
   let x0 = 0, cw = 0, ch = 0, cur = null;
-  const key = () => (ttl && ttl.textContent.trim()) || location.hash;
-  const strokes = () => { const k = key(); if (!store.has(k)) store.set(k, []); return store.get(k); };
   function path(pts) {
     if (!pts.length) return;
     ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
@@ -2426,7 +2425,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     const d = devicePixelRatio || 1; ctx.setTransform(d, 0, 0, d, -x0 * d, 0);
     ctx.strokeStyle = INK; ctx.lineWidth = W; ctx.lineCap = ctx.lineJoin = 'round';
-    for (const s of strokes()) path(s);
+    for (const s of list) path(s);
     if (cur) path(cur);
   }
   function fit() {
@@ -2460,12 +2459,14 @@
   const end = e => {
     if (!cur) return;
     if (e && e.type === 'pointerup') { const p = pt(e); cur.push([(sm[0] + p[0]) / 2, (sm[1] + p[1]) / 2]); }
-    strokes().push(cur); cur = null; draw();
+    list.push(cur); cur = null; draw();
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   new ResizeObserver(fit).observe(inn); new ResizeObserver(fit).observe(tx);
-  new MutationObserver(() => requestAnimationFrame(fit)).observe(lb, { attributes: true, attributeFilter: ['hidden', 'class'] });
-  if (ttl) new MutationObserver(() => requestAnimationFrame(fit)).observe(ttl, { childList: true, characterData: true, subtree: true });
+  /* вышли из позиции или перелистнули — рисунок стираем (Дарий, 2026-12-15) */
+  const wipe = () => { list = []; cur = null; requestAnimationFrame(fit); };
+  new MutationObserver(wipe).observe(lb, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  if (ttl) new MutationObserver(wipe).observe(ttl, { childList: true, characterData: true, subtree: true });
   addEventListener('resize', fit);
 })();
 </script>
