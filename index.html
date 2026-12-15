@@ -380,6 +380,11 @@
   .rc-pen{position:absolute;top:0;display:none;z-index:2;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='3' fill='%23e3262b'/%3E%3C/svg%3E") 6 6,crosshair}
   @media (min-width:821px) and (hover:hover) and (pointer:fine){.lb .rc-pen{display:block}}
   body.lock{overflow:hidden}
+  /* открытая позиция: страница под ней намертво стоит, своя прокрутка без отскока и без передачи ленте (Дарий, 2026-12-15) */
+  html.lock{overflow:hidden;overscroll-behavior:none}
+  html.lock body{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+  .ov{overscroll-behavior:none;touch-action:pan-y}
+  .ov .in{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .ovtop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px dashed var(--line);flex:0 0 auto}
   .ovtop .cap{color:var(--mute)}
   .ovtop .r{display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
@@ -1880,17 +1885,24 @@
     }
   }
 
+  let lockY = 0;
+  function pageLock(on){
+    const h = document.documentElement;
+    if (on === h.classList.contains('lock')) return;
+    if (on){ lockY = scrollY; document.body.style.top = -lockY + 'px'; h.classList.add('lock'); }
+    else { h.classList.remove('lock'); document.body.style.top = ''; h.style.scrollBehavior = 'auto'; scrollTo(0, lockY); h.style.scrollBehavior = ''; }
+  }
   function openOv(el, url){
     if (!el.classList.contains('on')) history.pushState({ov: el.id}, '', url || location.href);
     else if (url) history.replaceState(history.state, '', url);   /* листаем карточки — адрес меняется без новых шагов истории */
-    el.hidden = false; el.classList.add('on'); document.body.classList.add('lock');
+    el.hidden = false; el.classList.add('on'); document.body.classList.add('lock'); pageLock(true);
   }
   /* закрыли мышью открытое окно — карточка не должна остаться с рамкой фокуса после Esc (Дарий, 2026-12-15); с клавиатуры (Tab) фокус оставляем */
   let kbNav = false;
   addEventListener('keydown', e => { if (e.key === 'Tab') kbNav = true; }, true);
   addEventListener('pointerdown', () => { kbNav = false; }, true);
   function closeOv(el, quiet){
-    el.classList.remove('on'); el.hidden = true; document.body.classList.remove('lock');
+    el.classList.remove('on'); el.hidden = true; document.body.classList.remove('lock'); if (!document.querySelector('.ov.on')) pageLock(false);
     if (!kbNav && document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (!quiet && history.state && history.state.ov === el.id) history.back();
   }
@@ -1918,7 +1930,7 @@
     let i = shown.indexOf(c);
     if (i < 0 && typeof setFilter === 'function') { setFilter('all'); i = shown.indexOf(c); }
     if (i < 0) return;
-    if (fwd) { lbi = i; paintLb(); lb.hidden = false; lb.classList.add('on'); document.body.classList.add('lock'); return; }
+    if (fwd) { lbi = i; paintLb(); lb.hidden = false; lb.classList.add('on'); document.body.classList.add('lock'); pageLock(true); return; }
     history.replaceState(null, '', '#menu');   /* под карточкой — запись раздела: «закрыть»/«назад» ведут в меню, а не прочь с сайта */
     openLb(i);
   };
