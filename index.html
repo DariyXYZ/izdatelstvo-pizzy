@@ -914,14 +914,14 @@
      Снимки — по высоте заглавных: от верха букв (.169 кегля) до базовой линии (.833, замер по «НА»), шаг строк 1.165; подписи с буквицей на две строки */
   @media (min-width:821px){
     #about{--lh:calc(89.58vw / 11.82 * 1.165);--hl:calc((var(--lh) - var(--abt) * 1.165) / 2)}   /* шаг строк как у меню (2026-12-15): позиции считаем от него, --hl — сдвиг полуинтерлиньяжа */
-    .ab-pic{position:absolute;height:calc(var(--abt) * .664);width:auto;aspect-ratio:3/2;object-fit:cover;top:calc(var(--hl) + var(--abt) * .169)}
-    .ab-pic.p1{left:var(--ax)}
+    .ab-pic{position:absolute;height:calc(var(--abt) * .664);width:auto;aspect-ratio:3/2;object-fit:cover;top:calc(var(--hl) + var(--abt) * .157)}
+    .ab-pic.p1{left:calc(var(--ax) + var(--abt) * .022)}   /* левый край — по штамбу «Н» второй строки (Дарий, 2026-12-15) */
     .ab-pic.p2{right:var(--ax);top:calc(var(--lh) + var(--hl) + var(--abt) * .169)}
-    .ab-addr{left:calc(var(--ax) + var(--abt) * .996 + 2.35vw);top:calc(var(--hl) + var(--abt) * .169 - .3em)}   /* верх заглавных адреса = верх снимка и букв заголовка */
+    .ab-addr{left:calc(var(--ax) + var(--abt) * .996 + 2.35vw);top:calc(var(--hl) + var(--abt) * .157 - .3em)}   /* верх заглавных адреса = верх снимка и букв заголовка */
     #about .ab-info{left:calc(var(--ax) + (100vw - 2 * var(--gut) - 2 * var(--ax)) * .598);right:auto;text-align:left;top:calc(var(--lh) + var(--hl) + var(--abt) * .501 - 1.42em)}   /* по середине заглавных второй строки = посередине между базовой линией первой и верхом третьей */
     .ab-addr,#about .ab-info{font-size:clamp(10px,.75vw,12px);line-height:1.42}   /* 12px на 1600 — подписи сжимаются вместе с заголовком, иначе адрес упирается в «ИЗДАЁМ» */
     .ab-addr::before,#about .ab-info::before{float:left;font-size:2.75em;line-height:.756;margin:.09em .27em 0 0}   /* буквица на две строки — отдельной буквой, слово остаётся целым */
-    .ab-addr::before{content:"М"}#about .ab-info::before{content:"В"}
+    .ab-addr::before{content:"М";margin-top:.14em}#about .ab-info::before{content:"В"}
     html[lang="en"] .ab-addr::before{content:"M"}html[lang="en"] #about .ab-info::before{content:"E"}
   }
   @media (min-width:821px) and (max-width:1099px){.ab-pic.p1{display:none}.ab-addr{left:var(--ax)}}   /* узкий комп: слева места нет — снимок бурраты убираем, адрес на прежнем месте */
@@ -1256,7 +1256,7 @@
     <div class="ab-head">
       <img class="ab-pic p1" src="img/about/burrata.webp" width="600" height="400" alt="Буррата с жареной сливой и пармой">
       <img class="ab-pic p2" src="img/about/parma.webp" width="600" height="400" alt="Парма, дыня, страчателла">
-      <p class="ab-addr" data-i18n="abAddr">Москва, переулок Маяковского 2,<br>со стороны Марксистской</p>
+      <p class="ab-addr" data-i18n="abAddr">Москва, переулок Маяковского <i class="fn">2</i>,<br>со стороны Марксистской</p>
       <h1 class="ab-ttl" data-i18n="abTtl"><span class="r">Издаём пиццу</span>на Таганке<br>всегда свежий тираж</h1>
       <p class="ab-info" data-i18n="abInfo">Вход с торца дома: по лестнице мимо бутылок<br>с цветами <i class="fn">(1)</i>, под деревом с гирляндой.</p>
     </div>
@@ -2267,7 +2267,7 @@
     addr:'<span class="cap">Address</span>Moscow, Mayakovskogo lane, 2<br>entrance from the end of the building, Marksistskaya side',
     abInfo:'Entrance at the end of the building: up the stairs<br>past flowers in bottles <i class="fn">(1)</i>, under the string-lit tree.',
     abTtl:'<span class="r">We publish pizza</span>in Taganka<br>always a fresh print run',
-    abAddr:'Moscow, Mayakovskogo lane 2,<br>Marksistskaya side',
+    abAddr:'Moscow, Mayakovskogo lane <i class="fn">2</i>,<br>Marksistskaya side',
     abText:'<p class="ab-lbl">Concept</p><p>We are Nastya and Stas, and we opened Pizza Publishing House in Taganka, on Mayakovskogo lane near Marksistskaya metro. The entrance is at the end of a residential building: go up the stairs past bottles with flowers <i class="fn">(1)</i> and under the tree with string lights, and one of us will most likely meet you at the door.</p><p>We work like a small editorial office, hence the name. We make the dough and bake every day, rewrite the menu once a week and bring it to your table on a clipboard, like a fresh issue. It has pizza and focaccia, Italian starters, salads, desserts, <span class="sale-to sale-to-d">ice cream</span> and pastries for coffee. Recently we added wine and wine-based cocktails: negroni and house vermouth.</p><p>Inside it’s simple: tins of tomatoes, lemons on the tables, flowers in bottles, paintings on the walls <i class="fn">(2)</i>. A little Italy and a little of the courtyard we grew up in <i class="fn">(3)</i>. No need to dress up: come for pizza and see what’s new on the&nbsp;<span class="sale-to">menu</span>.</p>',
     abHours:'Out daily<br>from 12:00<br>to 22:00.<br><br>Book a table<br>by phone<br><a class="u" href="tel:+79670796093">+7 967 079-60-93</a>.<br>See you!',
     menu1:'<span class="m1"><span>We publish pizza</span><img class="ii ii-oil" src="img/doodles/maslo.svg" width="117" height="68" alt=""></span><span class="mr"><img class="ii ii-plate" src="img/doodles/tarelka.svg" width="139" height="33" alt=""><span>in Taganka</span></span><span class="m3"><span>a fresh edition every day</span></span>',
