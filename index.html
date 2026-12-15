@@ -808,7 +808,7 @@
     #menu .mh-plate{display:block;left:calc(79.2vw - var(--gut));top:1.76em;width:2.04em}
     #menu .mhead .mh-snow{display:block;left:calc(-1 * var(--gut));top:-8.98vw;width:100vw;pointer-events:none}
     #menu .mbar{position:relative}
-    #menu .mbar .mh-snow{display:block;position:absolute;left:calc(-1 * var(--gut));top:0;width:100vw;height:auto;pointer-events:none;z-index:10}   /* поверх липкой плашки фильтра, иначе её фон закрывает снег */
+    #menu .mhead .mh-snow2{top:calc(100% + .5em - clamp(10px,1.5vw,28px));z-index:10}   /* снег у фильтра — в шапке меню, а не в липкой плашке: иначе прилипал вместе с фильтром */   /* поверх липкой плашки фильтра, иначе её фон закрывает снег */
   }
   @media (max-width:820px){
     :root{--nav:15px}
@@ -987,13 +987,16 @@
   }
   #menu .fc.promo .pinned{display:none}
   /* спешл — тот же знак «( ! )», что у акции, при наведении «( спешл )» (Дарий, 2026-12-04) */
-  /* комп: «( открыть меню )» + фильтр при скролле прилипают в саму шапку — по центру между лого и разделами (Дарий, 2026-10-21) */
+  /* комп: «( открыть меню )» + фильтр при скролле прилипают в саму шапку — по центру между лого и разделами (Дарий, 2026-10-21) */
   @media (min-width:821px){
     #menu .mbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:11;width:max-content;margin:calc(-1 * clamp(10px,1.5vw,28px)) auto 2vw}
     #menu .mbar .mopen-w{margin:0}
-    #menu .mbar .mfilt{position:static;box-shadow:none;clip-path:none;background:none;margin:8px 0 0;padding:0}   /* плотно, чтобы бар уместился в высоту шапки */
+    #menu .mbar .mfilt{position:static;box-shadow:none;clip-path:none;background:none;margin:8px 0 0;padding:0}
+    /* фильтр — тем же шрифтом, что разделы шапки: Times строчными, кегль --nav (Дарий, 2026-12-15) */
+    #menu .mfilt,#menu .mfilt button,#menu .mfilt .sl{font-family:var(--serif);font-size:var(--nav);font-weight:400;text-transform:lowercase;letter-spacing:0}   /* плотно, чтобы бар уместился в высоту шапки */
   }
-  @media (max-width:820px){#menu .mbar{display:contents}}   /* телефон: обёртки нет — фильтр липнет под шапкой, как раньше */
+  @media (max-width:820px){#menu .mbar{display:contents}}
+  @media (max-width:820px){#menu .mfilt{padding-inline:0}#menu .mfilt,#menu .mfilt button,#menu .mfilt .sl{font-family:var(--serif);font-size:min(var(--nav),3.75vw);font-weight:400;text-transform:lowercase;letter-spacing:0}}   /* телефон: шрифт разделов шапки, скобки по краям — по линии лого и разделов (Дарий, 2026-12-15) */   /* телефон: обёртки нет — фильтр липнет под шапкой, как раньше */
   /* телефон, заголовок «Меню» (Дарий, 2026-10-16): шрифт чуть больше, пиала и тарелка чуть меньше, строки плотнее */
   @media (max-width:820px){
     #menu .mhead{font-size:calc((100vw - 2 * var(--gut)) / 8.75)}
@@ -1313,9 +1316,9 @@
       <img class="mh-oil" src="img/doodles/maslo.svg" width="117" height="68" alt="" aria-hidden="true">
       <img class="mh-plate" src="img/doodles/tarelka.svg" width="139" height="33" alt="" aria-hidden="true">
       <h2 class="mh-ttl" data-i18n="menu1"><span class="m1"><span>Издаём пиццу</span><img class="ii ii-oil" src="img/doodles/maslo.svg" width="117" height="68" alt=""></span><span class="mr"><img class="ii ii-plate" src="img/doodles/tarelka.svg" width="139" height="33" alt=""><span>на Таганке</span></span><span class="m3"><span>каждый день свежий тираж</span></span></h2>
+      <img class="mh-snow mh-snow2" src="img/doodles/sneg-2.svg" width="2560" height="320" alt="" aria-hidden="true">
     </div>
     <div class="mbar">
-    <img class="mh-snow" src="img/doodles/sneg-2.svg" width="2560" height="320" alt="" aria-hidden="true">
     <p class="mopen-w"><button class="pb mopen" type="button" aria-controls="sheet">посмотреть цены</button></p>
     <div class="mfilt" role="group" aria-label="Фильтр ленты">
       <span class="sl" aria-hidden="true">(</span>
