@@ -296,7 +296,7 @@
   .mh-ttl .ii{display:none}   /* пиала и тарелка в строках — только на телефоне */
   .mh-ttl{margin:0 .04em 0 0;padding-top:.083em;font:400 1em/1.157 var(--serif);text-transform:uppercase;letter-spacing:-.01em;text-align:right}
   .mhead img{position:absolute;display:block;height:auto}
-  .mhead .mh-snow,.mbar .mh-snow{display:none}   /* снег (Дарий, 2026-12-15): только на компе, точки по его разметке */
+  .mhead .mh-snow,.mbar .mh-snow,.mhead .mh-snow-m{display:none}   /* снег (Дарий, 2026-12-15): только на компе, точки по его разметке */
   .mh-pizza{left:.69em;top:.067em;width:4.04em}
   .mh-oil{left:4.45em;top:1.503em;width:.744em}
   @media (min-width:821px){#menu .mhold{--bh:60px;height:auto;margin-top:26px}
@@ -1021,7 +1021,8 @@
     #menu .mh-ttl{display:flex;justify-content:space-between;align-items:flex-end;margin:4vw 0 0}   /* пиала стоит на одной линии с тарелкой (по низу) */
     #menu .mh-ttl .m1,#menu .mh-ttl .mr{display:contents}
     #menu .mh-ttl .m1 > span,#menu .mh-ttl .mr > span,#menu h2.mh-ttl .m3{display:none}
-    #menu .mh-ttl .ii-oil{order:2;margin:0 5vw 0 0}
+    #menu .mh-ttl .ii-oil{order:2;margin:0 5vw 0 0;position:relative;top:-6vw}   /* пиала выше тарелки (Дарий, 2026-12-15) */
+    #menu .mhead .mh-snow-m{display:block;position:absolute;left:calc(-1 * var(--gut));top:-13.91vw;width:100vw;height:auto;pointer-events:none}   /* снег на телефоне по разметке Дария */
     #menu .mhead{margin-bottom:0}
     #menu .mopen-w{margin-top:3vw}
   }
@@ -1289,6 +1290,7 @@
       </div>
     </div>
     <div class="mhead">
+      <img class="mh-snow-m" src="img/doodles/sneg-m.svg" width="1150" height="760" alt="" aria-hidden="true">
       <img class="mh-snow" src="img/doodles/sneg.svg" width="2560" height="700" alt="" aria-hidden="true">
       <img class="mh-pizza" src="img/doodles/pizza-banki.svg" width="1465" height="736" alt="Рисунок: пицца на банках томатного соуса">
       <img class="mh-oil" src="img/doodles/maslo.svg" width="117" height="68" alt="" aria-hidden="true">
