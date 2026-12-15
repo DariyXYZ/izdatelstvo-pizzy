@@ -189,8 +189,8 @@
   },
   {
    "status": "spec",
-   "nm": "Пицца с крабом",
-   "nm_en": "Crab pizza",
+   "nm": "Пицца с крабом (первая фаланга)",
+   "nm_en": "Crab pizza (first phalanx)",
    "kind": "pizza",
    "img": "img/feed/krab-pizza.webp",
    "v": "3",
