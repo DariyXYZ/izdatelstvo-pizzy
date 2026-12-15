@@ -374,6 +374,10 @@
   .ov{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;flex-direction:column;
       padding:calc(14px + env(safe-area-inset-top,0px)) var(--gut) calc(14px + env(safe-area-inset-bottom,0px))}
   .ov.on{display:flex}
+  /* ручка на чеке (Дарий, 2026-12-15): только комп, красным по белому полю чека; нигде не храним */
+  .lb .in{position:relative}
+  .rc-pen{position:absolute;top:0;display:none;z-index:2;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='3' fill='%23e3262b'/%3E%3C/svg%3E") 6 6,crosshair}
+  @media (min-width:821px) and (hover:hover) and (pointer:fine){.lb .rc-pen{display:block}}
   body.lock{overflow:hidden}
   .ovtop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px dashed var(--line);flex:0 0 auto}
   .ovtop .cap{color:var(--mute)}
@@ -2390,6 +2394,78 @@
   addEventListener('resize', fitM3); addEventListener('hashchange', () => requestAnimationFrame(fitM3));
   document.fonts.ready.then(fitM3); new MutationObserver(fitM3).observe(document.querySelector('main'), {attributes:true, attributeFilter:['data-tab']});
   new MutationObserver(fitM3).observe(document.querySelector('#menu .mh-ttl'), {childList:true});
+</script>
+<script>
+/* ручка на чеке: рисуем мышкой красным, линия сглаживается; рисунок у каждой позиции свой, живёт до перезагрузки (Дарий, 2026-12-15) */
+(() => {
+  const lb = document.getElementById('lb'), inn = lb && lb.querySelector('.in'), tx = lb && lb.querySelector('.tx.rc'), pic = lb && lb.querySelector('.pic'), ttl = tx && tx.querySelector('.ttl');
+  if (!inn || !tx || !pic) return;
+  const mq = matchMedia('(min-width:821px) and (hover:hover) and (pointer:fine)');
+  const cv = document.createElement('canvas'); cv.className = 'rc-pen'; cv.setAttribute('aria-hidden', 'true');
+  inn.appendChild(cv);
+  const ctx = cv.getContext('2d'), INK = '#e3262b', W = 2.6, store = new Map();
+  let x0 = 0, cw = 0, ch = 0, cur = null;
+  const key = () => (ttl && ttl.textContent.trim()) || location.hash;
+  const strokes = () => { const k = key(); if (!store.has(k)) store.set(k, []); return store.get(k); };
+  function path(pts) {
+    if (!pts.length) return;
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    if (pts.length < 3) { const q = pts[pts.length - 1]; ctx.lineTo(q[0] + .01, q[1]); }
+    else {
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+      }
+      const q = pts[pts.length - 1]; ctx.lineTo(q[0], q[1]);
+    }
+    ctx.stroke();
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    const d = devicePixelRatio || 1; ctx.setTransform(d, 0, 0, d, -x0 * d, 0);
+    ctx.strokeStyle = INK; ctx.lineWidth = W; ctx.lineCap = ctx.lineJoin = 'round';
+    for (const s of strokes()) path(s);
+    if (cur) path(cur);
+  }
+  function fit() {
+    if (!mq.matches || lb.hidden) return;
+    const ri = inn.getBoundingClientRect(), rp = pic.getBoundingClientRect(), rt = tx.getBoundingClientRect();
+    /* поле чека: от середины зазора между фото и чеком до правого края; координаты штрихов — от левого края .in */
+    x0 = Math.round((rp.right + rt.left) / 2 - ri.left);
+    const w = Math.round(ri.width - x0), h = Math.max(inn.scrollHeight, inn.clientHeight), d = devicePixelRatio || 1;
+    cv.style.left = x0 + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    if (cw !== w || ch !== h || cv.width !== Math.round(w * d)) { cw = w; ch = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    draw();
+  }
+  const pt = e => { const r = inn.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top + inn.scrollTop]; };
+  let sm = null;
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    sm = pt(e); cur = [sm.slice()]; draw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cur) return;
+    for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) {
+      const p = pt(ev);
+      /* сглаживание: точка тянется за курсором с запаздыванием, дрожь руки гасится */
+      sm = [sm[0] + (p[0] - sm[0]) * .35, sm[1] + (p[1] - sm[1]) * .35];
+      const l = cur[cur.length - 1];
+      if (Math.hypot(sm[0] - l[0], sm[1] - l[1]) > 1.2) cur.push(sm.slice());
+    }
+    draw();
+  });
+  const end = e => {
+    if (!cur) return;
+    if (e && e.type === 'pointerup') { const p = pt(e); cur.push([(sm[0] + p[0]) / 2, (sm[1] + p[1]) / 2]); }
+    strokes().push(cur); cur = null; draw();
+  };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  new ResizeObserver(fit).observe(inn); new ResizeObserver(fit).observe(tx);
+  new MutationObserver(() => requestAnimationFrame(fit)).observe(lb, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  if (ttl) new MutationObserver(() => requestAnimationFrame(fit)).observe(ttl, { childList: true, characterData: true, subtree: true });
+  addEventListener('resize', fit);
+})();
 </script>
 </body>
 </html>
