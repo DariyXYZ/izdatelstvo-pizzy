@@ -1841,8 +1841,13 @@
     else if (url) history.replaceState(history.state, '', url);   /* листаем карточки — адрес меняется без новых шагов истории */
     el.hidden = false; el.classList.add('on'); document.body.classList.add('lock');
   }
+  /* закрыли мышью открытое окно — карточка не должна остаться с рамкой фокуса после Esc (Дарий, 2026-12-15); с клавиатуры (Tab) фокус оставляем */
+  let kbNav = false;
+  addEventListener('keydown', e => { if (e.key === 'Tab') kbNav = true; }, true);
+  addEventListener('pointerdown', () => { kbNav = false; }, true);
   function closeOv(el, quiet){
     el.classList.remove('on'); el.hidden = true; document.body.classList.remove('lock');
+    if (!kbNav && document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (!quiet && history.state && history.state.ov === el.id) history.back();
   }
   function openLb(i){
@@ -2406,7 +2411,7 @@
   const cv = document.createElement('canvas'); cv.className = 'rc-pen'; cv.setAttribute('aria-hidden', 'true');
   inn.appendChild(cv);
   const ctx = cv.getContext('2d'), INK = '#e3262b', W = 2.6;
-  let list = [];
+  let list = [], redo = [];
   let x0 = 0, cw = 0, ch = 0, cur = null;
   function path(pts) {
     if (!pts.length) return;
@@ -2459,12 +2464,22 @@
   const end = e => {
     if (!cur) return;
     if (e && e.type === 'pointerup') { const p = pt(e); cur.push([(sm[0] + p[0]) / 2, (sm[1] + p[1]) / 2]); }
-    list.push(cur); cur = null; draw();
+    list.push(cur); redo = []; cur = null; draw();
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   new ResizeObserver(fit).observe(inn); new ResizeObserver(fit).observe(tx);
   /* вышли из позиции или перелистнули — рисунок стираем (Дарий, 2026-12-15) */
-  const wipe = () => { list = []; cur = null; requestAnimationFrame(fit); };
+  const wipe = () => { list = []; redo = []; cur = null; requestAnimationFrame(fit); };
+  /* Ctrl+Z — отменить штрих, Ctrl+Shift+Z / Ctrl+Y — вернуть (стандартно, нигде не подписываем) */
+  addEventListener('keydown', e => {
+    if (lb.hidden || !mq.matches || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const z = e.code === 'KeyZ', y = e.code === 'KeyY';
+    if (!z && !y) return;
+    e.preventDefault();
+    if (z && !e.shiftKey) { if (list.length) redo.push(list.pop()); }
+    else if (redo.length) list.push(redo.pop());
+    draw();
+  });
   new MutationObserver(wipe).observe(lb, { attributes: true, attributeFilter: ['hidden', 'class'] });
   if (ttl) new MutationObserver(wipe).observe(ttl, { childList: true, characterData: true, subtree: true });
   addEventListener('resize', fit);
