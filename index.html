@@ -989,9 +989,11 @@
   /* спешл — тот же знак «( ! )», что у акции, при наведении «( спешл )» (Дарий, 2026-12-04) */
   /* комп: «( открыть меню )» + фильтр при скролле прилипают в саму шапку — по центру между лого и разделами (Дарий, 2026-10-21) */
   @media (min-width:821px){
-    #menu .mbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:11;width:max-content;margin:calc(-1 * clamp(10px,1.5vw,28px)) auto 2vw}
-    #menu .mbar .mopen-w{margin:0}
-    #menu .mbar .mfilt{position:static;box-shadow:none;clip-path:none;background:none;margin:8px 0 0;padding:0}
+    /* (Дарий, 2026-12-15): липнет только фильтр — на уровень разделов шапки; «посмотреть цены» уезжает вверх */
+    #menu .mbar{display:contents}
+    #menu .mbar .mopen-w{margin:calc(-1 * clamp(10px,1.5vw,28px)) 0 0}
+    #menu .mbar .mfilt{position:sticky;top:var(--ftop,30px);z-index:11;width:max-content;box-shadow:none;clip-path:none;background:none;margin:8px auto 2vw;padding:0;column-gap:var(--fgap,1.1em);transition:transform .2s}
+    #menu .mbar .mfilt.stk{transform:translateX(var(--fx,0px))}
     /* фильтр — тем же шрифтом, что разделы шапки: Times строчными, кегль --nav (Дарий, 2026-12-15) */
     #menu .mfilt,#menu .mfilt button,#menu .mfilt .sl{font-family:var(--serif);font-size:var(--nav);font-weight:400;text-transform:lowercase;letter-spacing:0}   /* плотно, чтобы бар уместился в высоту шапки */
   }
@@ -1710,6 +1712,26 @@
   }
   layFeed();
   new ResizeObserver(layFeed).observe(feed);
+  /* комп: фильтр липнет на линию разделов шапки — верх текста к верху ссылки раздела */
+  const alignFilt = () => {
+    const n = document.querySelector('.hdr .nav a'), f = document.querySelector('.mfilt');
+    if (!n || !f || innerWidth < 821) return;
+    const fb = f.querySelector('button');
+    const R = document.documentElement.style;
+    R.setProperty('--ftop', (n.getBoundingClientRect().top - (fb.getBoundingClientRect().top - f.getBoundingClientRect().top) + (n.offsetHeight - fb.offsetHeight) / 2) + 'px');
+    /* узкий комп: фильтр — в просвет между лого и разделами, при нехватке места сжимаем промежутки */
+    R.setProperty('--fgap', ''); f.classList.remove('stk');
+    const lg = document.querySelector('.hdr .logo').getBoundingClientRect().right + 24, nr = n.getBoundingClientRect().left - 24;
+    let fr = f.getBoundingClientRect();
+    if (fr.width > nr - lg) { R.setProperty('--fgap', Math.max(4, parseFloat(getComputedStyle(f).columnGap) - (fr.width - (nr - lg)) / (f.children.length - 1)) + 'px'); fr = f.getBoundingClientRect(); }
+    R.setProperty('--fx', ((lg + nr) / 2 - (fr.left + fr.width / 2)) + 'px');
+    stk();
+  };
+  /* прилип — сдвигаем в просвет между лого и разделами */
+  const stk = () => { const f = document.querySelector('.mfilt'); if (innerWidth < 821) return f.classList.remove('stk');
+    f.classList.toggle('stk', f.getBoundingClientRect().top <= parseFloat(getComputedStyle(f).top) + 1); };
+  addEventListener('scroll', stk, {passive:true});
+  alignFilt(); addEventListener('resize', alignFilt); document.fonts && document.fonts.ready.then(alignFilt);
   const fBtns = document.querySelectorAll('.mfilt button');
   fBtns.forEach(b => b.addEventListener('click', () => {
     if (fMode === b.dataset.f) return;   /* выбранное слово повторно не отжимается: одно выбрано всегда */
