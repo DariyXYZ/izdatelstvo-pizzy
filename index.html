@@ -1161,6 +1161,10 @@
   .lb .tx.rc .kb.tot{display:block}
   .lb .tx.rc .kb.tot .r{display:flex;justify-content:space-between;gap:1em}
   .lb .tx.rc .kb.tot .r b{font-weight:400 !important}
+  .lb .tx.rc .rc-opt .kb{display:block}
+  .lb .tx.rc .rc-opt .kb .r{display:flex;justify-content:space-between;gap:1em}
+  .lb .tx.rc .rc-opt .kb .r b{font-weight:400 !important}
+  .lb .tx.rc .rc-opt:has(.kb:empty),.lb.no-pr .tx.rc .rc-opt,.lb.no-kb .tx.rc .rc-opt .rc-dash{display:none}
   .lb .tx.rc .rc-kb .kb{display:grid;grid-template-columns:1fr 1fr;column-gap:1em;row-gap:0;margin:0}
   .lb .tx.rc .rc-kb .kb .kv{grid-column:1/-1;margin-top:.5em}
   .lb .tx.rc .rc-kb .kb .kv:first-child{margin-top:0}
@@ -1463,6 +1467,7 @@
         <ol class="ing"></ol>
       </div>
       <div class="rc-tot"><p class="rc-stars" aria-hidden="true"></p><div class="kb tot"></div><p class="rc-stars" aria-hidden="true"></p></div>
+      <div class="rc-opt"><div class="kb"></div><p class="rc-dash" aria-hidden="true"></p></div>
       <div class="rc-kb"><div class="kb"></div></div>
       <div class="rc-bar" aria-hidden="true"></div>
       <p class="rc-msg"></p>
@@ -1758,10 +1763,10 @@
     lb.classList.toggle('no-pr', !c.dataset.pr && !c.dataset.lst);
     const prs = (c.dataset.pr || '').split('|'), pv = ((en ? c.dataset.kbvEn : c.dataset.kbv) || '').split('|');
     lb.querySelector('.kb.tot').innerHTML = c.dataset.pr ? prs.map((p, j) =>
-      `<span class="r"><span>${en ? 'Total' : 'Итого'}${prs.length > 1 && pv[j] ? ' ' + pv[j] : ''}${prs.length < 2 && c.dataset.vol ? ', ' + (en ? c.dataset.volEn : c.dataset.vol) : ''}:</span><b>${p} ₽</b></span>`).join('')
-      /* опция к любому десерту — строка меню «Солёная карамель к любому десерту 60 ₽» (Дарий, 2026-12-15) */
-      + (c.dataset.kind === 'dessert' && !c.dataset.arch ? `<span class="r"><span>${en ? 'Option: salted caramel' : 'Опция: солёная карамель'}</span><b>+60 ₽</b></span>` : '')
-      + (/^(pizza|bake|starter|salad)$/.test(c.dataset.kind) && !c.dataset.arch && !/трюфел/i.test(c.dataset.nm || '') ? `<span class="r"><span>${en ? 'Option: truffle' : 'Опция: трюфель'}</span><b>+600 ₽</b></span>` : '')   /* «Трюфель в любое блюдо» из спешл-меню (Дарий, 2026-12-15) */ : '';
+      `<span class="r"><span>${en ? 'Total' : 'Итого'}${prs.length > 1 && pv[j] ? ' ' + pv[j] : ''}${prs.length < 2 && c.dataset.vol ? ', ' + (en ? c.dataset.volEn : c.dataset.vol) : ''}:</span><b>${p} ₽</b></span>`).join('') : '';
+    /* опции — отдельным блоком под звёздочками «Итого», ниже пунктир до КБЖУ (Дарий, 2026-12-15); опция к любому десерту — строка меню «Солёная карамель к любому десерту 60 ₽» (Дарий, 2026-12-15) */
+    lb.querySelector('.rc-opt .kb').innerHTML = (c.dataset.kind === 'dessert' && !c.dataset.arch ? `<span class="r"><span>${en ? 'Option: salted caramel' : 'Опция: солёная карамель'}</span><b>+60 ₽</b></span>` : '')
+      + (/^(pizza|bake|starter|salad)$/.test(c.dataset.kind) && !c.dataset.arch && !/трюфел/i.test(c.dataset.nm || '') ? `<span class="r"><span>${en ? 'Option: truffle' : 'Опция: трюфель'}</span><b>+600 ₽</b></span>` : '');   /* «Трюфель в любое блюдо» из спешл-меню (Дарий, 2026-12-15) */
     const ing = c.dataset.ing ? ((en && c.dataset.ingEn) || c.dataset.ing).split(', ') : [];
     /* списки без фото (вино, пиво, б/а) — чеком: у каждой позиции своя цена справа, позиции через отступ (Дарий, 2026-12-04) */
     const lpr = (c.dataset.lpr || '').split('|');
