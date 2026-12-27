@@ -666,8 +666,9 @@
      Оси: A = 75px (5.21vw) — заголовок, абзац, картина; ряд фото с 546px (37.92vw), шаг 346 = фото 324 + зазор 22;
      Настя 504–956 (35vw, 31.39vw); цветок 204px (14.17vw); часы 1044px (72.5vw); стул 1203px (83.54vw). ===== */
   .ab-soon{margin:0;min-height:calc(100dvh - var(--hdr,92px) - 170px);display:flex;align-items:center;justify-content:center;text-align:center;font:400 clamp(44px,5.2vw,96px)/1.05 var(--serif)}
-  @media (max-width:820px){.ab-soon{font-size:clamp(36px,11vw,56px)}.ccols .hol{grid-column:2}}
-  .hol{display:block;margin-top:4px}
+  @media (max-width:820px){.ab-soon{font-size:clamp(36px,11vw,56px)}.ccols .hol,.ccols .hall{grid-column:2;margin-top:-12px!important}}
+  .hol{display:block;white-space:nowrap}
+  .infobar .hol,.fcols .hol{width:0}   /* строка длиннее колонки: ложится под телефон, сетку не раздвигает */
   #about{--ax:calc(5.21vw - var(--gut))}
   main[data-tab="about"] ~ footer{margin-top:7.2vw}   /* от подписи под Настей до подвала 104px, как в макете */
   .ab-top{position:relative}
@@ -1260,7 +1261,7 @@
     </nav>
     <div class="infobar">
       <div><div data-i18n="addr"><span class="cap">Адрес</span>Москва, переулок Маяковского, 2<br>вход с торца дома, со стороны Марксистской</div><a class="privl" href="#privacy" data-go="privacy">Реквизиты и политика</a></div>
-      <div><span class="cap">Ежедневно</span>12:00 – 22:00<span class="hol" data-i18n="hol">31.12 до 17:00<br>1 и 2.01 закрыто</span></div>
+      <div><span class="cap">Часы</span><span data-i18n="hrs">ежедневно 12:00 – 22:00</span><span class="hol" data-i18n="hol">31.12 до 17:00, 1.01 – 2.01 закрыто</span></div>
       <div><span class="cap">Телефон</span><a class="u" href="tel:+79670796093">+7 967 079-60-93</a></div>
       <div><span class="cap">Соцсети</span><a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">Instagram*</a><span class="note" data-i18n="meta">* Instagram принадлежит Meta, признанной экстремистской организацией</span></div><div class="lang-c"><span class="cap">Язык</span><a class="lang lang-v" href="#" role="button" aria-label="Переключить язык"><span data-lang="ru" class="on">ru</span> / <span data-lang="en">en</span></a></div>
     </div><span class="note nm" data-i18n="meta">* Instagram принадлежит Meta, признанной экстремистской организацией</span><a class="privl m" href="#privacy" data-go="privacy">Реквизиты и политика</a>
@@ -1395,7 +1396,7 @@
     <div class="ccols">
       <div><div class="cap">Адрес</div><p data-i18n="c-addr">переулок Маяковского, 2<br>м. Марксистская</p></div>
       <div><div class="cap">Вход</div><p data-i18n="c-way">с торца дома, со стороны Марксистской, вверх по лестнице</p></div>
-      <div><div class="cap">Часы</div><p data-i18n="c-hours">ежедневно 12:00–22:00<br>в зале и с собой, доставка скоро</p><p class="hol" data-i18n="hol">31.12 до 17:00<br>1 и 2.01 закрыто</p></div>
+      <div><div class="cap">Часы</div><p data-i18n="hrs">ежедневно 12:00 – 22:00</p><p class="hol" data-i18n="hol">31.12 до 17:00, 1.01 – 2.01 закрыто</p><p class="hall" data-i18n="c-hours">в зале и с собой, доставка скоро</p></div>
       <div><div class="cap">Соцсети</div><p data-i18n="c-social"><a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">@pizza.izdat</a>*</p></div>
     </div>
     <div class="map"><iframe src="https://yandex.ru/map-widget/v1/?ll=37.659627%2C55.739559&z=16&pt=37.659627%2C55.739559%2Cpm2blm" title="Издательство пиццы на Яндекс Картах" loading="lazy" allowfullscreen></iframe><button class="mapcover" type="button" aria-label="Включить карту"><span class="cap">Нажмите на карту, чтобы её двигать</span></button></div>
@@ -1436,7 +1437,7 @@
 <footer>
   <div class="fcols">
     <div data-i18n="addr"><span class="cap">Адрес</span>Москва, переулок Маяковского, 2<br>вход с торца дома, со стороны Марксистской</div>
-    <div><span class="cap">Ежедневно</span>12:00 – 22:00<span class="hol" data-i18n="hol">31.12 до 17:00<br>1 и 2.01 закрыто</span></div>
+    <div><span class="cap">Часы</span><span data-i18n="hrs">ежедневно 12:00 – 22:00</span><span class="hol" data-i18n="hol">31.12 до 17:00, 1.01 – 2.01 закрыто</span></div>
     <div><span class="cap">Телефон</span><a class="u" href="tel:+79670796093">+7 967 079-60-93</a></div>
     <div><span class="cap">Соцсети</span><a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">Instagram*</a><span class="note" data-i18n="meta2">* Instagram принадлежит Meta, признанной экстремистской организацией</span></div><div class="lang-c"><span class="cap">Язык</span><a class="lang lang-v" href="#" role="button" aria-label="Переключить язык"><span data-lang="ru" class="on">ru</span> / <span data-lang="en">en</span></a></div>
   </div><span class="note nm" data-i18n="meta2">* Instagram принадлежит Meta, признанной экстремистской организацией</span>
@@ -2294,7 +2295,8 @@
   if (Date.now() >= Date.UTC(2027,0,2,21)) document.querySelectorAll('.hol').forEach(el => el.remove());
   const EN_HTML = {
     abSoon:'our story is coming soon:)',
-    hol:'Dec 31 until 17:00<br>Jan 1 and 2 closed',
+    hrs:'daily 12:00 – 22:00',
+    hol:'Dec 31 until 17:00, Jan 1 – 2 closed',
     promoTag:'<b>A glass for 200 ₽</b>until 4 pm',
     addr:'<span class="cap">Address</span>Moscow, Mayakovskogo lane, 2<br>entrance from the end of the building, Marksistskaya side',
     abInfo:'Entrance at the end of the building: up the stairs<br>past flowers in bottles <i class="fn">(1)</i>, under the string-lit tree.',
@@ -2317,7 +2319,7 @@
     book1:'<sup>1</sup>Tables by phone: <a class="u" href="tel:+79670796093">+7 967 079-60-93</a>.',
     'c-addr':'Mayakovskogo lane, 2<br>Marksistskaya metro',
     'c-way':'from the end of the building, Marksistskaya side, up the stairs',
-    'c-hours':'daily 12:00–22:00<br>dine in and takeaway, delivery soon',
+    'c-hours':'dine in and takeaway, delivery soon',
     'c-social':'<a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">@pizza.izdat</a>*'
   };
   const EN_TEXT = {
