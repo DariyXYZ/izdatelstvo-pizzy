@@ -17,7 +17,7 @@
 ## Разделы сайта
 
 - [Главная](https://izdatelstvo.rest/pizza/): адрес, часы, телефон
-- [О нас](https://izdatelstvo.rest/pizza/#about): концепция, хозяева, интерьер
+- [О нас](https://izdatelstvo.rest/pizza/#about): раздел готовится
 - [Меню](https://izdatelstvo.rest/pizza/#menu): лента блюд с составом и КБЖУ, доска с текущим меню
 - [Бронь](https://izdatelstvo.rest/pizza/#book): как забронировать столик
 - [Реквизиты и политика](https://izdatelstvo.rest/pizza/#privacy): юридическая информация, политика конфиденциальности
