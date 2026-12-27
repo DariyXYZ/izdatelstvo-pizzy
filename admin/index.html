@@ -9,7 +9,7 @@
 <style>
   @font-face{font-family:'Osw';src:url(../fonts/Oswald-cyr.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:200 700}
   @font-face{font-family:'Osw';src:url(../fonts/Oswald-lat.woff2) format('woff2');font-weight:200 700}
-  @font-face{font-family:'TC';src:url(../fonts/TimesNewRomanVO-Cond.woff2) format('woff2')}
+  @font-face{font-family:'TC';src:url(../fonts/TimesNewRomanVO-Cond-nohint.woff2) format('woff2')}
   :root{--bg:#fff;--ink:#111;--mute:#8a8a8a;--line:#e6e6e6;--soft:#f3f3f1;--soft2:#ebebe8;--sel:#111;--warn:#c2410c;--ok:#15803d;--r:10px}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -179,7 +179,10 @@
 <script src="render.js"></script>
 <script>
 const API = 'https://functions.yandexcloud.net/d4eupd1s38m6bnm43roi';
-const PREFIX = 'development/';
+// основной сайт: /pizza/admin/. Старая ссылка /development/admin/ уводит туда же; ?test — правки только в черновую копию
+if (location.pathname.startsWith('/development/') && !/[?&]test\b/.test(location.search)) location.replace('/pizza/admin/');
+const TEST = location.pathname.startsWith('/development/');
+const PREFIX = TEST ? 'development/' : 'pizza/';
 const SITE = '../';
 const R = window.MenuRender;
 
@@ -229,7 +232,7 @@ async function start() {
   items = m.items.map(x => ({...x, _id: uid()}));
   const draft = JSON.parse(localStorage.getItem('menuDraft') || 'null');
   if (draft && draft.base === published && JSON.stringify(strip(draft.items)) !== published) {
-    if (confirm('Есть неопубликованные правки с прошлого раза (' + draft.at + '). Продолжить с ними?')) items = draft.items.map(x => ({...x, _id: x._id || uid()}));
+    if (confirm('Есть неопубликованные правки с прошлого раза (' + draft.at + '). Продолжить с ними?')) { items = draft.items.map(x => ({...x, _id: x._id || uid()})); pending = draft.pending || {}; }
     else localStorage.removeItem('menuDraft');
   } else if (draft && draft.base !== published) localStorage.removeItem('menuDraft');
   renderList(); setStatus();
@@ -250,7 +253,10 @@ function touch() {
   setStatus();
   clearTimeout(draftT);
   draftT = setTimeout(() => {
-    if (isDirty()) localStorage.setItem('menuDraft', JSON.stringify({base: published, at: new Date().toLocaleString('ru'), items: ordered()}));
+    if (isDirty()) {
+      try { localStorage.setItem('menuDraft', JSON.stringify({base: published, at: new Date().toLocaleString('ru'), items: ordered(), pending})); }
+      catch (e) { localStorage.removeItem('menuDraft'); toast('Много новых фото — черновик не сохранится, опубликуйте сейчас', 5000); }
+    }
     else localStorage.removeItem('menuDraft');
   }, 400);
 }
@@ -414,6 +420,9 @@ $('#form').addEventListener('input', e => {
     if (t.dataset.k === 'lst') { renderForm(); }
     if (t.dataset.k === 'nm') document.querySelector('#form .top .h').textContent = t.value || 'Без названия';
   } else if (t.dataset.v) {
+    // только числа: запятая и | в данных — разделители
+    if (t.dataset.v !== 'ru' && t.dataset.v !== 'en') { const c = t.value.replace(',', '.').replace(/[^\d.]/g, ''); if (c !== t.value) t.value = c; }
+    else if (t.value.includes('|')) t.value = t.value.replace(/\|/g, '/');
     const vs = variants(it), i = +t.closest('tr').dataset.i, k = t.dataset.v;
     if (k[0] === 'k' && k.length === 2) vs[i].k[+k[1]] = t.value; else vs[i][k] = t.value;
     setVariants(it, vs);
@@ -509,15 +518,17 @@ $('#bAdd').addEventListener('click', () => {
 $('#bPub').addEventListener('click', async () => {
   const list = ordered(), bad = list.filter(x => !x.nm.trim());
   if (bad.length) { select(bad[0]._id); return alert('У позиции нет названия — заполните или удалите её.'); }
-  const noPhoto = list.filter(x => x.img === 'img/feed/margarita.webp' && x.nm !== 'Маргарита');
+  const noPhoto = list.filter(x => x.img === 'img/feed/margarita.webp' && !/маргарита/i.test(x.nm));
   if (noPhoto.length && !confirm(`У «${noPhoto[0].nm}» осталось фото-заглушка (маргарита). Всё равно публиковать?`)) return;
   const b = $('#bPub'); b.disabled = true; setStatus('Публикую…', '');
   try {
     const now = await loadPublished();
     if ((now.saved || '') !== savedStamp && !confirm('Пока вы правили, меню кто-то уже опубликовал (' + (now.saved || '?') + '). Перезаписать своими правками?')) { setStatus(); return; }
     const clean = strip(list), used = new Set(clean.map(x => x.img));
-    const images = Object.entries(pending).filter(([k]) => used.has(k)).map(([key, url]) => ({key, b64: url.split(',')[1]}));
-    const r = await api('save', {menu: {version: 1, items: clean}, feed: R.feedHTML(clean, ''), images});
+    const photos = Object.entries(pending).filter(([k]) => used.has(k));
+    for (let i = 0; i < photos.length; i++) { setStatus(`Загружаю фото ${i + 1} из ${photos.length}…`, ''); await api('photo', {key: photos[i][0], b64: photos[i][1].split(',')[1]}); }
+    setStatus('Публикую…', '');
+    const r = await api('save', {menu: {version: 1, items: clean}, feed: R.feedHTML(clean, '')});
     published = JSON.stringify(clean); savedStamp = r.saved; pending = {};
     items = clean.map(x => ({...x, _id: (list.find(y => y.nm === x.nm) || {})._id || uid()}));
     localStorage.removeItem('menuDraft');

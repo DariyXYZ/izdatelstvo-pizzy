@@ -6,7 +6,8 @@ import base64, hmac, json, os, re, time, urllib.parse, urllib.request, urllib.er
 from xml.etree import ElementTree as ET
 
 BUCKET = 'https://storage.yandexcloud.net/izdatelstvo.rest/'
-PREFIXES = {'development/'}          # куда разрешено публиковать
+# куда разрешено публиковать → куда продублировать (development/ — черновая копия сайта, не должна отставать)
+PREFIXES = {'pizza/': ['development/'], 'development/': []}
 IMG_RE = re.compile(r'^img/feed/[a-z0-9][a-z0-9-]{0,80}\.webp$')
 
 
@@ -28,6 +29,20 @@ def resp(code, obj):
             'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type',
             'Access-Control-Allow-Methods': 'POST, OPTIONS'},
             'body': json.dumps(obj, ensure_ascii=False)}
+
+
+def splice(page, feed):
+    page = page.decode('utf-8')
+    i, j = page.find('<!--FEED-->'), page.find('<!--/FEED-->')
+    if i < 0 or j < i:
+        return None
+    return (page[:i + len('<!--FEED-->')] + '\n' + feed + '\n' + page[j:]).encode('utf-8')
+
+
+def write(pre, tok, menu, page):
+    a, _ = s3('PUT', pre + 'data/menu.json', tok, menu, 'application/json; charset=utf-8', 'no-cache')
+    b, _ = s3('PUT', pre + 'index.html', tok, page, 'text/html; charset=utf-8', 'no-cache')
+    return a, b
 
 
 def handler(event, context):
@@ -52,6 +67,20 @@ def handler(event, context):
     if act == 'ping':
         return resp(200, {'ok': True})
 
+    # фото шлются по одному до сохранения меню: у запроса к функции предел 3,5 МБ
+    if act == 'photo':
+        key = str(d.get('key', ''))
+        if not IMG_RE.match(key):
+            return resp(400, {'error': 'имя фото: ' + key})
+        raw = base64.b64decode(d.get('b64', ''))
+        if len(raw) > 2_500_000 or raw[:4] != b'RIFF':
+            return resp(400, {'error': 'фото не webp: ' + key})
+        for p in [pre] + PREFIXES[pre]:
+            c, _ = s3('PUT', p + key, tok, raw, 'image/webp', 'public, max-age=31536000')
+            if c != 200:
+                return resp(502, {'error': 'фото %s: %s' % (key, c)})
+        return resp(200, {'ok': True})
+
     if act == 'history':
         q = '?list-type=2&prefix=' + urllib.parse.quote(pre + 'data/history/')
         code, raw = s3('GET', '', tok, query=q)
@@ -68,37 +97,30 @@ def handler(event, context):
             return resp(400, {'error': 'пустое меню'})
         if '<figure' not in feed or '<!--' in feed or '<script' in feed.lower() or len(feed) > 1_500_000:
             return resp(400, {'error': 'лента не прошла проверку'})
-        # 1) фото
-        for im in d.get('images', []):
-            key = im.get('key', '')
-            if not IMG_RE.match(key):
-                return resp(400, {'error': 'имя фото: ' + key})
-            raw = base64.b64decode(im.get('b64', ''))
-            if len(raw) > 4_000_000 or raw[:4] != b'RIFF':
-                return resp(400, {'error': 'фото не webp: ' + key})
-            c, _ = s3('PUT', pre + key, tok, raw, 'image/webp', 'public, max-age=31536000')
-            if c != 200:
-                return resp(502, {'error': 'фото %s: %s' % (key, c)})
+        # 1) лента в index.html — сначала собираем, пишем только если всё цело
+        c, page = s3('GET', pre + 'index.html', tok)
+        if c != 200:
+            return resp(502, {'error': 'index.html: %s' % c})
+        page = splice(page, feed)
+        if page is None:
+            return resp(500, {'error': 'нет меток ленты в index.html'})
         # 2) копия прошлой версии меню
         c, old = s3('GET', pre + 'data/menu.json', tok)
         stamp = time.strftime('%Y-%m-%d_%H-%M-%S', time.gmtime(time.time() + 3 * 3600))
         if c == 200:
             s3('PUT', pre + 'data/history/menu-%s.json' % stamp, tok, old, 'application/json; charset=utf-8', 'no-cache')
-        # 3) лента в index.html
-        c, page = s3('GET', pre + 'index.html', tok)
-        if c != 200:
-            return resp(502, {'error': 'index.html: %s' % c})
-        page = page.decode('utf-8')
-        i, j = page.find('<!--FEED-->'), page.find('<!--/FEED-->')
-        if i < 0 or j < i:
-            return resp(500, {'error': 'нет меток ленты в index.html'})
-        page = page[:i + len('<!--FEED-->')] + '\n' + feed + '\n' + page[j:]
+        # 3) запись
         menu['saved'] = stamp
-        c1, _ = s3('PUT', pre + 'data/menu.json', tok, json.dumps(menu, ensure_ascii=False, indent=1).encode('utf-8'),
-                   'application/json; charset=utf-8', 'no-cache')
-        c2, _ = s3('PUT', pre + 'index.html', tok, page.encode('utf-8'), 'text/html; charset=utf-8', 'no-cache')
+        raw = json.dumps(menu, ensure_ascii=False, indent=1).encode('utf-8')
+        c1, c2 = write(pre, tok, raw, page)
         if c1 != 200 or c2 != 200:
             return resp(502, {'error': 'запись: %s/%s' % (c1, c2)})
-        return resp(200, {'ok': True, 'saved': stamp})
+        # 4) черновая копия: её сбой публикацию не отменяет
+        mirror = True
+        for p in PREFIXES[pre]:
+            c, pg = s3('GET', p + 'index.html', tok)
+            pg = splice(pg, feed) if c == 200 else None
+            mirror = mirror and pg is not None and write(p, tok, raw, pg) == (200, 200)
+        return resp(200, {'ok': True, 'saved': stamp, 'mirror': mirror})
 
     return resp(400, {'error': 'action'})

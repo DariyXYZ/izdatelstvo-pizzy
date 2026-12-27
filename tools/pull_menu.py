@@ -2,7 +2,7 @@
 # ЗАПУСКАТЬ ПЕРЕД любой заливкой index.html в облако, иначе правки из админки затрутся.
 import json, pathlib, subprocess, sys, urllib.request
 root = pathlib.Path(__file__).resolve().parent.parent
-BASE = 'https://izdatelstvo.rest/development/'
+BASE = 'https://izdatelstvo.rest/pizza/'
 raw = urllib.request.urlopen(BASE + 'data/menu.json?nocache').read()
 m = json.loads(raw)
 (root / 'data/menu.json').write_bytes(raw)
