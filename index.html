@@ -689,6 +689,14 @@
   /* бронь: рисунок под картой — на компе центром на четверти ширины, на телефоне по левому краю (Дарий, 2026-12-28) */
   #book .sk.bookend{margin-left:0;margin-right:auto}
   @media (min-width:821px){#book .sk.bookend{margin-left:calc(25% - var(--w,120px) / 2)}}
+  /* телефон: линии плитки по самому краю экрана закрыты фоном — остаются только внутренние (Дарий, 2026-12-28) */
+  @media (max-width:820px){
+    footer{--k:linear-gradient(#0b0b0b,#0b0b0b);
+      background-image:var(--k),var(--k),var(--k),var(--k),linear-gradient(var(--grout) 1px,transparent 1px),linear-gradient(90deg,var(--grout) 1px,transparent 1px);
+      background-size:2px 100%,2px 100%,100% 2px,100% 2px,var(--tile) var(--tile),var(--tile) var(--tile);
+      background-position:0 0,100% 0,0 0,0 100%,0 0,0 0;
+      background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,repeat}
+  }
   @media (max-width:820px){.addr-x{display:none}}   /* телефон: «вход с торца, со стороны…» — короче */
   #about{--ax:calc(5.21vw - var(--gut))}
   main[data-tab="about"] ~ footer{margin-top:7.2vw}   /* от подписи под Настей до подвала 104px, как в макете */
