@@ -1120,6 +1120,8 @@
   .lbfoot .ar,.lbfoot .num{font-family:'Oswald L','Arial Narrow',sans-serif;font-size:17px;font-style:normal;letter-spacing:.03em;color:var(--ink)}
   .lbfoot .ar.end{color:var(--ink)}
   .lbfoot .ah{position:relative;top:.1em}   /* в Oswald «<» «>» выше дефиса на .1em — опускаем, чтобы острие было на линии «---» */
+  .lbfoot .ar{white-space:nowrap}
+  .lbfoot .ax{display:inline-block;width:.52em;height:.52em;vertical-align:0.013em;fill:none;stroke:currentColor;stroke-width:1.2;overflow:visible}   /* крестик на краях ленты — ровный, нарисован: знак × в Oswald мелкий (Дарий, 2026-12-28) */
   .lbfoot{gap:clamp(18px,2.4vw,32px)}
   /* ТЕСТ 2026-10-26: ровная сетка ленты (класс .grid ставит JS при GRID = true) */
   .feed.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start}
@@ -1492,9 +1494,9 @@
   <div class="in">
     <div class="pic"><div class="im"><div class="ph"><span>Фото позиции</span></div></div>
       <div class="lbfoot">
-        <button class="ar" type="button" data-step="-1" aria-label="Предыдущий снимок"><span class="a-on"><span class="ah">&lt;</span>---</span><span class="a-end"><span class="ah">×</span>---</span></button>
+        <button class="ar" type="button" data-step="-1" aria-label="Предыдущий снимок"><span class="a-on"><span class="ah">&lt;</span> - - -</span><span class="a-end"><svg class="ax" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8"/></svg> - - -</span></button>
         <span class="num cap"></span>
-        <button class="ar" type="button" data-step="1" aria-label="Следующий снимок"><span class="a-on">---<span class="ah">&gt;</span></span><span class="a-end">---<span class="ah">×</span></span></button>
+        <button class="ar" type="button" data-step="1" aria-label="Следующий снимок"><span class="a-on">- - - <span class="ah">&gt;</span></span><span class="a-end">- - - <svg class="ax" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8"/></svg></span></button>
       </div>
     </div>
     <div class="tx rc">
