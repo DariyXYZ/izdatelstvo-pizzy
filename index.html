@@ -1119,9 +1119,9 @@
   /* листалка лайтбокса тем же шрифтом, что чек: «x---  01 / 40  --->» текстом, без длинных SVG-стрелок, всё чёрное (Дарий, 2026-10-21) */
   .lbfoot .ar,.lbfoot .num{font-family:'Oswald L','Arial Narrow',sans-serif;font-size:17px;font-style:normal;letter-spacing:.03em;color:var(--ink)}
   .lbfoot .ar.end{color:var(--ink)}
-  .lbfoot .ah{position:relative;top:.1em}   /* в Oswald «<» «>» выше дефиса на .1em — опускаем, чтобы острие было на линии «---» */
+  .lbfoot .ah{position:relative;top:.145em}   /* в Oswald «<» «>» выше дефиса на .1em — опускаем, чтобы острие было на линии «---» */
   .lbfoot .ar{white-space:nowrap}
-  .lbfoot .ax{display:inline-block;width:.52em;height:.52em;vertical-align:0.013em;fill:none;stroke:currentColor;stroke-width:1.2;overflow:visible}   /* крестик на краях ленты — ровный, нарисован: знак × в Oswald мелкий (Дарий, 2026-12-28) */
+  .lbfoot .ax{display:inline-block;width:.42em;height:.42em;vertical-align:.063em;fill:none;stroke:currentColor;stroke-width:1.4;overflow:visible}   /* крестик на краях ленты — ровный, нарисован: знак × в Oswald мелкий (Дарий, 2026-12-28) */
   .lbfoot{gap:clamp(18px,2.4vw,32px)}
   /* ТЕСТ 2026-10-26: ровная сетка ленты (класс .grid ставит JS при GRID = true) */
   .feed.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start}
