@@ -59,7 +59,7 @@
   /* цифры по всему сайту набираются курсивным Times — буквы остаются в своих шрифтах */
   @font-face{
     font-family:'Digits';
-    src:local('TimesNewRomanPS-ItalicMT'),local('Tinos-Italic'),local('Georgia-Italic'),local('Times New Roman Italic');
+    src:local('TimesNewRomanPS-ItalicMT'),local('Tinos-Italic'),local('Times New Roman Italic'),url(fonts/Tinos-Italic-digits.woff2) format('woff2');   /* на Android системного Times нет — цифры из файла */
     font-style:normal;
     unicode-range:U+0030-0039;
   }
@@ -187,9 +187,8 @@
   /* инфострока и подвал — по 8-колоночной сетке: адрес 1–3, часы 4–5, телефон 6–7, соцсети 8 */
   .infobar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--g);align-items:start;padding:18px 0 22px;line-height:1.15}
   .infobar > :nth-child(1),.fcols > :nth-child(1){grid-column:1/4}
-  .infobar > :nth-child(2),.fcols > :nth-child(2){grid-column:4/6}
-  .infobar > :nth-child(3),.fcols > :nth-child(3){grid-column:6/8}
-  .infobar > :nth-child(4),.fcols > :nth-child(4){grid-column:8}
+  .infobar > :nth-child(2),.fcols > :nth-child(2){grid-column:4/7}
+  .infobar > :nth-child(3),.fcols > :nth-child(3){grid-column:7/9}
   .infobar .cap{color:var(--mute);margin-bottom:4px;display:block}
   /* сноска про Meta и реквизиты владельца (ч. 2 ст. 10 149-ФЗ) */
   .note{color:var(--mute);font-size:10px;line-height:1.3;margin:0 0 14px;text-transform:uppercase;letter-spacing:var(--caps-ls)}
@@ -599,7 +598,7 @@
     .acts{gap:24px;padding:4px 0 8px}
     .facade img{max-height:46dvh}
     .draw-s img{max-width:90%}
-    .infobar{grid-template-columns:auto auto auto;justify-content:space-between;gap:14px 18px;padding:12px 0 16px;font-size:14px}
+    .infobar{grid-template-columns:minmax(0,1fr) auto;gap:14px 14px;padding:12px 0 16px;font-size:16px}
     .infobar > div:nth-child(n){grid-column:auto}
     .infobar > div:first-child{grid-column:1/-1}
     .big{font-size:clamp(20px,5.6vw,26px);margin:36px 0 22px;max-width:none}
@@ -641,7 +640,7 @@
     footer{padding:24px var(--gut) calc(24px + env(safe-area-inset-bottom,0px) + var(--fit,0px));--tile:40px}
     .legal{margin-top:18px;grid-template-columns:1fr}
     .legal .lr{display:none}
-    .fcols{grid-template-columns:auto auto auto;justify-content:space-between;gap:24px 14px;font-size:14px}   /* строки текста расходятся на 21px — как сноска и «Реквизиты» */
+    .fcols{grid-template-columns:minmax(0,1fr) auto;gap:24px 14px;font-size:16px}   /* строки текста расходятся на 21px — как сноска и «Реквизиты» */
     footer .note.nm{margin-top:23px}
     .fcols > div:nth-child(n){grid-column:auto}
     .fcols > div:first-child{grid-column:1/-1}
@@ -668,7 +667,8 @@
   .ab-soon{margin:0;min-height:calc(100dvh - var(--hdr,92px) - 170px);display:flex;align-items:center;justify-content:center;text-align:center;font:400 clamp(44px,5.2vw,96px)/1.05 var(--serif)}
   @media (max-width:820px){.ab-soon{font-size:clamp(36px,11vw,56px)}.ccols .hol{grid-column:2;margin-top:-12px!important}}
   .hol{display:block;white-space:nowrap}
-  .infobar .hol,.fcols .hol{width:0}   /* строка длиннее колонки: ложится под телефон, сетку не раздвигает */
+  .infobar .hol,.fcols .hol{width:max-content}
+  @media (max-width:374px){.infobar,.fcols{font-size:15px}}
   #about{--ax:calc(5.21vw - var(--gut))}
   main[data-tab="about"] ~ footer{margin-top:7.2vw}   /* от подписи под Настей до подвала 104px, как в макете */
   .ab-top{position:relative}
@@ -1098,7 +1098,7 @@
   @media (max-width:820px){#news{--ax:16px}#news .nw-t{filter:url(#thin-m)}}
   #news .nw-no{padding-left:calc((100vw - 2 * var(--gut) - 2 * var(--ax)) / 10.45 * .032)}   /* «Выпуск 1» по левому краю буквы «К» заголовка (Дарий, 2026-12-15) */
   #news .nw-v{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000}
-  #news .nw-tx{margin:14px 0 0;font-family:var(--serif);font-size:clamp(18px,1.4vw,21px);line-height:1.25;text-wrap:pretty}
+  #news .nw-tx{margin:14px 0 0;font-family:var(--sans);font-size:16px;line-height:1.5;text-wrap:pretty}
   @media (max-width:820px){#news .nw{margin-top:30px}}
   /* межстрочный заголовков «О нас» и news — в пикселях как у заголовка меню: 1.165 × кегль меню (Дарий, 2026-12-15) */
   @media (min-width:821px){#about .ab-ttl,#news .nw-t{line-height:calc(89.58vw / 11.82 * 1.165)}}
@@ -1113,8 +1113,8 @@
   /* телефон (Дарий, 2026-12-07): шапка в одну строку «меню (о нас) (бронь) (news)»; язык — ячейкой «Язык / ru / en» справа от адреса, над «Соцсети», без скобок */
   .lang-c{display:none}
   @media (max-width:820px){
-    .infobar > .lang-c,.fcols > .lang-c{display:block;grid-column:3;grid-row:1}
-    .infobar > div:first-child,.fcols > div:first-child{grid-column:1 / 3;grid-row:1}
+    .infobar > .lang-c,.fcols > .lang-c{display:block;grid-column:2;grid-row:1}
+    .infobar > div:first-child,.fcols > div:first-child{grid-column:1;grid-row:1}
     .lang-v{color:rgba(255,255,255,.55);text-decoration:none}
     .lang-v [data-lang].on{color:#fff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em}
   }
@@ -1262,8 +1262,7 @@
     <div class="infobar">
       <div><div data-i18n="addr"><span class="cap">Адрес</span>Москва, переулок Маяковского, 2<br>вход с торца дома, со стороны Марксистской</div><a class="privl" href="#privacy" data-go="privacy">Реквизиты и политика</a></div>
       <div><span class="cap">Часы</span><span data-i18n="hrs">ежедневно 12:00 – 22:00</span><span class="hol" data-i18n="hol">31.12 до 17:00, 1.01 – 2.01 закрыто</span></div>
-      <div><span class="cap">Телефон</span><a class="u" href="tel:+79670796093">+7 967 079-60-93</a></div>
-      <div><span class="cap">Соцсети</span><a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">Instagram*</a><span class="note" data-i18n="meta">* Instagram принадлежит Meta, признанной экстремистской организацией</span></div><div class="lang-c"><span class="cap">Язык</span><a class="lang lang-v" href="#" role="button" aria-label="Переключить язык"><span data-lang="ru" class="on">ru</span> / <span data-lang="en">en</span></a></div>
+      <div><span class="cap">Контакты</span><a class="u" href="tel:+79670796093">+7 967 079-60-93</a><br><a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">Instagram*</a><span class="note" data-i18n="meta">* Instagram принадлежит Meta, признанной экстремистской организацией</span></div><div class="lang-c"><span class="cap">Язык</span><a class="lang lang-v" href="#" role="button" aria-label="Переключить язык"><span data-lang="ru" class="on">ru</span> / <span data-lang="en">en</span></a></div>
     </div><span class="note nm" data-i18n="meta">* Instagram принадлежит Meta, признанной экстремистской организацией</span><a class="privl m" href="#privacy" data-go="privacy">Реквизиты и политика</a>
   </section>
 
@@ -1438,8 +1437,7 @@
   <div class="fcols">
     <div data-i18n="addr"><span class="cap">Адрес</span>Москва, переулок Маяковского, 2<br>вход с торца дома, со стороны Марксистской</div>
     <div><span class="cap">Часы</span><span data-i18n="hrs">ежедневно 12:00 – 22:00</span><span class="hol" data-i18n="hol">31.12 до 17:00, 1.01 – 2.01 закрыто</span></div>
-    <div><span class="cap">Телефон</span><a class="u" href="tel:+79670796093">+7 967 079-60-93</a></div>
-    <div><span class="cap">Соцсети</span><a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">Instagram*</a><span class="note" data-i18n="meta2">* Instagram принадлежит Meta, признанной экстремистской организацией</span></div><div class="lang-c"><span class="cap">Язык</span><a class="lang lang-v" href="#" role="button" aria-label="Переключить язык"><span data-lang="ru" class="on">ru</span> / <span data-lang="en">en</span></a></div>
+    <div><span class="cap">Контакты</span><a class="u" href="tel:+79670796093">+7 967 079-60-93</a><br><a class="u" href="https://www.instagram.com/pizza.izdat/" target="_blank" rel="noopener">Instagram*</a><span class="note" data-i18n="meta2">* Instagram принадлежит Meta, признанной экстремистской организацией</span></div><div class="lang-c"><span class="cap">Язык</span><a class="lang lang-v" href="#" role="button" aria-label="Переключить язык"><span data-lang="ru" class="on">ru</span> / <span data-lang="en">en</span></a></div>
   </div><span class="note nm" data-i18n="meta2">* Instagram принадлежит Meta, признанной экстремистской организацией</span>
   <div class="legal">
     <div class="ll">
@@ -2328,7 +2326,7 @@
     'всё':'all','спешл':'specials','салаты':'salads','пицца':'pizza','десерты':'desserts','закуски':'starters','напитки':'drinks',
     'Мясная тарелка':'Meat platter','Фокачча и кофе':'Focaccia & coffee','Свежий номер':'The latest issue',
     'О нас':'About','Меню':'Menu','Забронировать':'Book a table','Бронь':'Book','Забронировать стол':'Book a table',
-    'Адрес':'Address','Ежедневно':'Daily','Телефон':'Phone','Соцсети':'Social','Язык':'Language','Часы':'Hours','Связь':'Contact','Ежедневно 12:00–22:00':'Daily 12:00–22:00',
+    'Адрес':'Address','Ежедневно':'Daily','Телефон':'Phone','Соцсети':'Social','Контакты':'Contacts','Язык':'Language','Часы':'Hours','Связь':'Contact','Ежедневно 12:00–22:00':'Daily 12:00–22:00',
     'Вход':'Entrance','Зал':'Room','Печь':'Oven','Двор':'Yard','Владельцы':'Owners','Нажмите на карту, чтобы её двигать':'Click the map to move it','Редактор: Настя':'Editor: Nastya','посмотреть цены':'see prices','Настя':'Nastya','редакция':'editorial office','Настя :  главный редактор':'Nastya :  editor-in-chief','Повар':'Chef','за печью':'at the oven',
     'Пицца и фокачча':'Pizza & focaccia','Десерты и выпечка':'Desserts & pastry','Салаты и закуски':'Salads & starters','Напитки':'Drinks','Фото позиции':'Photo',
     'Маргарита':'Margherita','Пепперони':'Pepperoni','Четыре сыра':'Four cheese','Капрезе':'Caprese','С ветчиной, грибами, оливками и артишоками':'Ham, mushrooms, olives & artichokes',
