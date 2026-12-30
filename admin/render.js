@@ -38,7 +38,9 @@
     if (st === 'archive') add('data-arch', '1');
     a.push(`style="--ar:${it.ar || (it.w + '/' + it.h)};--pin:${it.pin || '3/4'}"`);
     const src = (base || '') + it.img + (it.v ? '?v=' + it.v : '');
-    const img = `<img src="${esc(src)}" width="${it.w}" height="${it.h}" loading="lazy" alt="${esc(it.alt || it.nm)}">`;
+    /* sm — есть лёгкая копия 640 px (имя-640.webp): её берёт сетка, крупное фото остаётся для карточки */
+    const set = it.sm ? ` srcset="${esc((base || '') + it.img.replace(/\.webp$/, '-640.webp') + (it.v ? '?v=' + it.v : ''))} 640w, ${esc(src)} ${it.w}w" sizes="(max-width:820px) 50vw, 25vw"` : '';
+    const img = `<img src="${esc(src)}"${set} width="${it.w}" height="${it.h}" loading="lazy" alt="${esc(it.alt || it.nm)}">`;
     const cap = `<figcaption class="cap" data-n="${String(n).padStart(2, '0')}"${it.nm_en ? ` data-en="${esc(it.nm_en)}"` : ''}>${esc(it.nm)}</figcaption>`;
     return `<figure ${a.join(' ')}><div class="im">${img}${st === 'promo' ? PIN : ''}${tag}</div>${cap}</figure>`;
   }

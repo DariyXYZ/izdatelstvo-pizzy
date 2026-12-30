@@ -500,16 +500,19 @@ $('#file').addEventListener('change', async e => {
     const url = cv.toDataURL('image/webp', .8);
     if (!url.startsWith('data:image/webp')) throw new Error('браузер не умеет webp — откройте админку в Chrome');
     const stamp = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
-    if (pending[it.img]) delete pending[it.img];
+    const small = k => k.replace(/\.webp$/, '-640.webp');   /* лёгкая копия для сетки */
+    const c2 = Object.assign(document.createElement('canvas'), {width: 640, height: Math.round(640 * H / W)}), x2 = c2.getContext('2d');
+    x2.imageSmoothingQuality = 'high'; x2.drawImage(cv, 0, 0, c2.width, c2.height);
+    if (pending[it.img]) { delete pending[it.img]; delete pending[small(it.img)]; }
     it.img = `img/feed/${slug(it.nm_en || it.nm)}-${stamp}.webp`; it.v = ''; it.w = W; it.h = H; it.ar = W + '/' + H; it.tone = s / n > 120 ? 'light' : 'dark';
-    pending[it.img] = url;
+    pending[it.img] = url; pending[small(it.img)] = c2.toDataURL('image/webp', .78); it.sm = 1;
     renderList(); renderForm(); touch(); toast('Фото готово — уйдёт на сайт при публикации');
   } catch (err) { alert('Не получилось обработать фото: ' + err.message); }
 });
 
 /* новая позиция */
 $('#bAdd').addEventListener('click', () => {
-  const it = {_id: uid(), status: 'normal', nm: '', nm_en: '', kind: 'pizza', img: 'img/feed/margarita.webp', v: '2', w: 960, h: 1280, alt: '', ar: '960/1280', pin: '3/4', tone: 'light', sim: '',
+  const it = {_id: uid(), status: 'normal', nm: '', nm_en: '', kind: 'pizza', img: 'img/feed/margarita.webp', v: '2', sm: 1, w: 960, h: 1280, alt: '', ar: '960/1280', pin: '3/4', tone: 'light', sim: '',
     pr: '', kbv: '', kbv_en: '', kbju: '', vol: '', vol_en: '', ing: '', ing_en: '', msg: '', msg_en: '', src: 'итальянская пословица', src_en: 'Italian proverb', lst: false, lpr: '', tagw: '', tagw_en: ''};
   const last = items.map(x => x.status).lastIndexOf('normal'); items.splice(last + 1, 0, it);
   $('#q').value = ''; select(it._id); touch();
@@ -527,7 +530,7 @@ $('#bPub').addEventListener('click', async () => {
   try {
     const now = await loadPublished();
     if ((now.saved || '') !== savedStamp && !confirm('Пока вы правили, меню кто-то уже опубликовал (' + (now.saved || '?') + '). Перезаписать своими правками?')) { setStatus(); return; }
-    const clean = strip(list), used = new Set(clean.map(x => x.img));
+    const clean = strip(list), used = new Set(clean.flatMap(x => [x.img, x.img.replace(/\.webp$/, '-640.webp')]));
     const photos = Object.entries(pending).filter(([k]) => used.has(k));
     for (let i = 0; i < photos.length; i++) { setStatus(`Загружаю фото ${i + 1} из ${photos.length}…`, ''); await api('photo', {key: photos[i][0], b64: photos[i][1].split(',')[1]}); }
     setStatus('Публикую…', '');
